@@ -61,16 +61,21 @@ async function sinDesborde(pagina, donde) {
   comprobar(sobra <= 1, `${donde}: desborda ${sobra}px a lo ancho`);
 }
 
-async function irA(pagina, ruta) {
-  await pagina.evaluate((h) => { location.hash = h; }, ruta);
-  await pagina.waitForFunction((h) => location.hash === h && document.querySelector('#vista')?.children.length > 0, ruta);
-  await pagina.waitForTimeout(250);
-  // Se mide con la pantalla quieta: a mitad de la animación de entrada el rectángulo desplazado da 39,99997 px
-  // por redondeo y un botón de 40 parecería chico. Las animaciones infinitas (el pulso del SOS) no terminan nunca.
+// Espera a que la pantalla deje de animarse. A mitad de la animación de entrada el rectángulo desplazado da
+// 39,99997 px por redondeo (un botón de 40 parecería chico) y una captura sale a medio fundido. Las animaciones
+// infinitas (el pulso del SOS) no terminan nunca: se ignoran.
+async function quieta(pagina) {
   await pagina.evaluate(() => Promise.race([
     Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
     new Promise((listo) => setTimeout(listo, 2000)),
   ]));
+}
+
+async function irA(pagina, ruta) {
+  await pagina.evaluate((h) => { location.hash = h; }, ruta);
+  await pagina.waitForFunction((h) => location.hash === h && document.querySelector('#vista')?.children.length > 0, ruta);
+  await pagina.waitForTimeout(250);
+  await quieta(pagina);
   const texto = await pagina.locator('#vista').innerText();
   comprobar(!/No se pudo abrir/.test(texto), `${ruta}: la pantalla no abrió — ${texto.slice(0, 120)}`);
   await sinDesborde(pagina, ruta);
@@ -83,6 +88,7 @@ async function captura(pagina, nombre) {
   nCaptura += 1;
   // Dos cuadros de dibujo: después de un desplazamiento suave, Chromium sin pantalla a veces captura el
   // encabezado fijo corrido unos píxeles (en la página está en su lugar; es la captura la que se adelanta).
+  await quieta(pagina);
   await pagina.evaluate(() => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))));
   await pagina.screenshot({ path: join(CAPTURAS, `${String(nCaptura).padStart(2, '0')}-${nombre}.png`) });
 }
