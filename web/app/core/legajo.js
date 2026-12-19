@@ -66,45 +66,50 @@ export function cambiarEstado(legajo, estado, actor = 'sistema', ahora = new Dat
   return anotar({ ...legajo, estado }, actor, 'Cambio de estado', `${ESTADO_POR_ID[legajo.estado]?.nombre ?? legajo.estado} → ${ESTADO_POR_ID[estado].nombre}`, ahora);
 }
 
-export function agregarTercero(legajo, tercero, ahora = new Date()) {
+export function agregarTercero(legajo, tercero, ahora = new Date(), actor = 'cliente') {
   const t = { id: nuevoId('ter'), rol: 'Conductor del otro vehículo', ...tercero };
-  return anotar({ ...legajo, terceros: [...legajo.terceros, t] }, 'cliente', 'Datos de un tercero', [t.nombre, t.matricula].filter(Boolean).join(' · '), ahora);
+  return anotar({ ...legajo, terceros: [...legajo.terceros, t] }, actor, 'Datos de un tercero', [t.nombre, t.matricula].filter(Boolean).join(' · '), ahora);
 }
 
 export function actualizarTercero(legajo, id, cambios, ahora = new Date()) {
   return { ...legajo, actualizado: ahora.toISOString(), terceros: legajo.terceros.map((t) => (t.id === id ? { ...t, ...cambios } : t)) };
 }
 
-export function quitarTercero(legajo, id, ahora = new Date()) {
+export function quitarTercero(legajo, id, ahora = new Date(), actor = 'cliente') {
   const t = legajo.terceros.find((x) => x.id === id);
   if (!t) return legajo;
   // Quitar también es un hecho del legajo: la bitácora tiene que contar todo lo que pasó.
-  return anotar({ ...legajo, terceros: legajo.terceros.filter((x) => x.id !== id) }, 'cliente', 'Tercero quitado', [t.nombre, t.matricula].filter(Boolean).join(' · '), ahora);
+  return anotar({ ...legajo, terceros: legajo.terceros.filter((x) => x.id !== id) }, actor, 'Tercero quitado', [t.nombre, t.matricula].filter(Boolean).join(' · '), ahora);
 }
 
-export function agregarTestigo(legajo, testigo, ahora = new Date()) {
+export function agregarTestigo(legajo, testigo, ahora = new Date(), actor = 'cliente') {
   const t = { id: nuevoId('tes'), ...testigo };
-  return anotar({ ...legajo, testigos: [...legajo.testigos, t] }, 'cliente', 'Testigo agregado', t.nombre ?? '', ahora);
+  return anotar({ ...legajo, testigos: [...legajo.testigos, t] }, actor, 'Testigo agregado', t.nombre ?? '', ahora);
 }
 
-export function quitarTestigo(legajo, id, ahora = new Date()) {
+export function quitarTestigo(legajo, id, ahora = new Date(), actor = 'cliente') {
   const t = legajo.testigos.find((x) => x.id === id);
   if (!t) return legajo;
-  return anotar({ ...legajo, testigos: legajo.testigos.filter((x) => x.id !== id) }, 'cliente', 'Testigo quitado', t.nombre ?? '', ahora);
+  return anotar({ ...legajo, testigos: legajo.testigos.filter((x) => x.id !== id) }, actor, 'Testigo quitado', t.nombre ?? '', ahora);
 }
 
-export function agregarEvidencia(legajo, evidencia, ahora = new Date()) {
+/**
+ * `capturada` es el momento en que el archivo entró al legajo, no necesariamente cuando se sacó la
+ * foto: una foto elegida de la galería puede ser de otro día. Por eso `origen` dice de dónde vino
+ * ('camara' | 'galeria') y, si el archivo trae su propia fecha, va aparte en `fechaArchivo`.
+ */
+export function agregarEvidencia(legajo, evidencia, ahora = new Date(), actor = 'cliente') {
   if (!CATEGORIA_POR_ID[evidencia.categoria]) throw new Error(`Categoría de evidencia desconocida: ${evidencia.categoria}`);
   const e = { id: nuevoId('ev'), capturada: ahora.toISOString(), ...evidencia };
   // Evidencia nueva = el sello anterior ya no cubre todo: se borra para que se vuelva a sellar.
-  return anotar({ ...legajo, evidencias: [...legajo.evidencias, e], sello: null }, 'cliente', 'Evidencia agregada',
+  return anotar({ ...legajo, evidencias: [...legajo.evidencias, e], sello: null }, actor, 'Evidencia agregada',
     `${CATEGORIA_POR_ID[e.categoria].nombre}${e.sha256 ? ` · ${e.sha256.slice(0, 12)}…` : ''}`, ahora);
 }
 
-export function quitarEvidencia(legajo, id, ahora = new Date()) {
+export function quitarEvidencia(legajo, id, ahora = new Date(), actor = 'cliente') {
   const e = legajo.evidencias.find((x) => x.id === id);
   if (!e) return legajo;
-  return anotar({ ...legajo, evidencias: legajo.evidencias.filter((x) => x.id !== id), sello: null }, 'cliente', 'Evidencia quitada',
+  return anotar({ ...legajo, evidencias: legajo.evidencias.filter((x) => x.id !== id), sello: null }, actor, 'Evidencia quitada',
     CATEGORIA_POR_ID[e.categoria]?.nombre ?? e.categoria, ahora);
 }
 
@@ -124,8 +129,34 @@ export function agregarNotaExperto(legajo, autor, texto, ahora = new Date()) {
 export function registrarDerivacion(legajo, a, canal, ahora = new Date()) {
   const quien = a === 'escribano' ? 'escribano' : 'abogado';
   const con = { ...legajo, derivaciones: [...legajo.derivaciones, { ts: ahora.toISOString(), a: quien, canal }] };
-  return anotar(con, 'cliente', `Enviado al ${quien}`, canal, ahora);
+  // Lo que la app sabe es que se abrió el canal con el mensaje armado: mandarlo depende de la persona.
+  return anotar(con, 'cliente', `Envío al ${quien} preparado`, canal, ahora);
 }
+
+/** Cambia (o quita, con null) el vehículo propio del legajo. Queda anotado en la bitácora. */
+export function cambiarVehiculo(legajo, vehiculo, actor = 'cliente', ahora = new Date()) {
+  const antes = legajo.vehiculo?.matricula ?? '';
+  const despues = vehiculo?.matricula ?? '';
+  if (antes === despues && Boolean(legajo.vehiculo) === Boolean(vehiculo)) return legajo;
+  return anotar({ ...legajo, vehiculo: vehiculo ? { ...vehiculo } : null }, actor, vehiculo ? 'Vehículo del legajo' : 'Vehículo quitado del legajo',
+    vehiculo ? [vehiculo.marca, vehiculo.modelo, vehiculo.matricula].filter(Boolean).join(' ') : antes, ahora);
+}
+
+/** La documentación pedida por la aseguradora (Ley 19.678, art. 36) ya se entregó, o se desmarca. */
+export function marcarDocumentacion(legajo, hecho = true, actor = 'cliente', ahora = new Date()) {
+  const con = actualizarHecho(legajo, { documentacionAseguradora: { hecho, fecha: hecho ? ahora.toISOString() : null } }, ahora);
+  return anotar(con, actor, hecho ? 'Documentación entregada a la aseguradora' : 'Documentación a la aseguradora: pendiente', '', ahora);
+}
+
+/** La aseguradora respondió el reclamo por SOA (o se desmarca). */
+export function marcarRespuestaReclamo(legajo, respondido = true, actor = 'experto', ahora = new Date()) {
+  if (!legajo.reclamo?.fecha) return legajo;
+  return anotar({ ...legajo, reclamo: { ...legajo.reclamo, respondido } }, actor,
+    respondido ? 'La aseguradora respondió el reclamo' : 'Respuesta de la aseguradora: pendiente', '', ahora);
+}
+
+/** Tipos de siniestro en los que la persona puede no haber ido en un vehículo propio. */
+export const SIN_VEHICULO_PROPIO = Object.freeze(['peaton', 'ciclista', 'pasajero']);
 
 // Qué tiene que tener un legajo para que un profesional pueda trabajar sin volver a preguntar.
 const REQUISITOS = [
@@ -133,7 +164,9 @@ const REQUISITOS = [
   { id: 'lugar', nombre: 'Lugar', ok: (l) => Boolean(l.hecho.lugar.texto || l.hecho.lugar.lat != null) },
   { id: 'relato', nombre: 'Relato de lo que pasó', ok: (l) => (l.hecho.relato ?? '').trim().length >= 20 },
   { id: 'lesionados', nombre: 'Si hubo lesionados', ok: (l) => l.hecho.lesionados !== null },
-  { id: 'vehiculo', nombre: 'Tu vehículo y tu seguro', ok: (l) => Boolean(l.vehiculo?.matricula), aplica: (l) => l.tipo !== 'pasajero' },
+  { id: 'vehiculo', nombre: 'Tu vehículo y tu seguro', ok: (l) => Boolean(l.vehiculo?.matricula),
+    // A pie, en bicicleta o de pasajero puede no haber vehículo propio: solo se pide si se cargó uno.
+    aplica: (l) => Boolean(l.vehiculo) || !SIN_VEHICULO_PROPIO.includes(l.tipo) },
   { id: 'tercero', nombre: 'Datos del otro vehículo o persona', ok: (l) => l.terceros.some((t) => t.matricula || t.nombre),
     aplica: (l) => !['objeto', 'animal', 'estacionado', 'fuga'].includes(l.tipo) },
   { id: 'seguro_tercero', nombre: 'Seguro del otro', ok: (l) => l.terceros.some((t) => t.aseguradora),
@@ -185,6 +218,8 @@ export function exportable(legajo) {
   return { formato: 'mv-transito/legajo', version: 1, exportado: new Date().toISOString(), legajo };
 }
 
+const RE_ID = /^[\w-]{3,64}$/;
+const RE_NUMERO = /^[A-Z]{2,5}-\d{4}-\d{3,6}$/;
 const LISTAS_DEL_LEGAJO = ['terceros', 'testigos', 'evidencias', 'chat', 'notasExperto', 'derivaciones', 'bitacora'];
 const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -206,6 +241,24 @@ export function importar(objeto) {
   if (l.evidencias.some((e) => !esObjeto(e) || typeof e.id !== 'string' || !CATEGORIA_POR_ID[e.categoria])) {
     throw new Error('El legajo trae una evidencia que esta versión no conoce.');
   }
-  const evidencias = l.evidencias.map(({ fuente, ...e }) => (typeof fuente === 'string' && /^https:\/\//.test(fuente) ? { ...e, fuente } : e));
-  return { ...l, evidencias, demo: false, importado: true };
+  if (!RE_ID.test(String(l.id)) || !RE_NUMERO.test(String(l.numero))) throw new Error('El legajo tiene un número o un identificador con un formato que no es el de MV Tránsito.');
+  if (l.evidencias.some((e) => !RE_ID.test(e.id))) throw new Error('El legajo trae una evidencia con un identificador inválido.');
+  const coord = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const evidencias = l.evidencias.map(({ fuente, lat, lng, ...e }) => ({
+    ...e, lat: coord(lat), lng: coord(lng),
+    ...(typeof fuente === 'string' && /^https:\/\//.test(fuente) ? { fuente } : {}),
+  }));
+  const lugar = { ...l.hecho.lugar, lat: coord(l.hecho.lugar.lat), lng: coord(l.hecho.lugar.lng) };
+  return { ...l, hecho: { ...l.hecho, lugar }, evidencias, demo: false, importado: true };
+}
+
+/** Copia de un legajo importado con identificador nuevo, para que no pise a uno que ya está en el equipo. */
+export function conIdNuevo(legajo) {
+  return { ...legajo, id: nuevoId('leg') };
+}
+
+/** Nombre de archivo seguro a partir de un texto que puede venir de afuera. */
+export function nombreSeguro(texto, respaldo = 'legajo') {
+  const limpio = String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  return limpio || respaldo;
 }

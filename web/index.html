@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1a2f">
   <title>MV Tránsito · Si chocás, no estás solo</title>
-  <meta name="description" content="Qué hacer ante un siniestro de tránsito en Uruguay: Vera te guía por voz, arma tu legajo con fotos y plazos, y te conecta con el abogado y el escribano. Web y app para Android.">
+  <meta name="description" content="Qué hacer ante un siniestro de tránsito en Uruguay: Vera te guía por voz, arma tu legajo con fotos y plazos, y te conecta con el abogado y el escribano. Web, app para Android y para iPhone.">
   <meta property="og:title" content="MV Tránsito · Si chocás, no estás solo">
   <meta property="og:description" content="Guía por voz en el momento del choque, legajo sellado y derivación al abogado y al escribano.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="app/video/mv-transito-demo.jpg">
   <link rel="icon" href="app/img/icono.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="app/img/icono-192.png">
+  <link rel="apple-touch-icon" href="app/img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/sitio.css">
 </head>
 <body>
@@ -48,15 +48,20 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
               Probar la demo 360°
             </a>
-            <a class="btn claro" href="descargas/mv-transito.apk" download>
+            <a class="btn claro" href="descargas/mv-transito.apk" download data-android>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Descargar para Android
+            </a>
+            <a class="btn claro" href="#iphone" data-iphone>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              En iPhone
             </a>
           </div>
           <p class="nota-apk" id="nota-apk">APK de prueba, fuera de Google Play: al instalarlo, Android te pide permitir «orígenes desconocidos».</p>
           <ul class="sellos">
             <li><b>11</b> tipos de siniestro</li>
             <li><b>Voz</b> rioplatense, sin esperas</li>
+            <li><b>Tu seguro</b> a un toque</li>
             <li><b>Funciona sin señal</b></li>
           </ul>
         </div>
@@ -93,6 +98,30 @@
             <p>Con un toque le llega el caso <b>ordenado</b> al abogado, o pedís un <b>acta notarial</b> al escribano. Ellos siguen el legajo, cambian su estado y te dejan indicaciones.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ A UN TOQUE ============ -->
+    <section class="banda gris" id="toque">
+      <div class="ancho">
+        <p class="sobre oscuro">Todo a un toque</p>
+        <h2>Lo que necesitás en los primeros minutos, sin buscar nada.</h2>
+        <p class="lead">Con el susto encima nadie se acuerda del teléfono de su seguro. Por eso queda cargado de antes, junto con todo lo demás.</p>
+        <div class="toques">
+          <article class="toque"><span class="ic rojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+            <h3>911 y tu seguro</h3><p>El 911 y la central de siniestros de <b>tu</b> aseguradora, la del vehículo que cargaste: siniestros, auxilio y WhatsApp, leídos en el sitio de cada compañía.</p></article>
+          <article class="toque"><span class="ic ambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 16.5V12h7l2-5h4l3 5v4.5"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M9 17.5h6"/></svg></span>
+            <h3>Grúa y auxilio</h3><p>El auxilio de tu póliza y, en rutas nacionales con peaje, el auxilio mecánico gratuito para autos llamando al <b>*288</b>.</p></article>
+          <article class="toque"><span class="ic verde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.600-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.400"/></svg></span>
+            <h3>Avisá dónde estás</h3><p>Un toque y tu contacto de confianza recibe por WhatsApp tu ubicación en el mapa.</p></article>
+          <article class="toque"><span class="ic violeta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M14.5 10h4M14.5 13.5h4M5.5 16c.6-1.5 1.700-2.200 3-2.200s2.400.7 3 2.200"/></svg></span>
+            <h3>Tus datos para el otro conductor</h3><p>Nombre, vehículo, matrícula, aseguradora y póliza en una pantalla grande, para mostrar o mandar. Sin cédula ni mail.</p></article>
+          <article class="toque"><span class="ic azul"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+            <h3>Plazos en tu calendario</h3><p>Cada plazo del legajo, el vencimiento del seguro y el de la libreta pasan al calendario del teléfono, con recordatorio.</p></article>
+          <article class="toque"><span class="ic navy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.200 2.800 7.600 7 9 4.200-1.400 7-4.800 7-9V6z"/><path d="m9 12 2.200 2.200L15.5 10"/></svg></span>
+            <h3>Cerca tuyo</h3><p>Seccional policial, emergencia médica, grúa, taller y gomería más cercanos, en el mapa de tu teléfono.</p></article>
+        </div>
+        <p class="pie-toques">Y un aviso ya redactado para tu aseguradora, con los hechos del legajo: fecha, lugar, vehículos y póliza. Vos solo lo revisás y lo mandás.</p>
       </div>
     </section>
 
@@ -225,8 +254,10 @@
             <thead><tr><th scope="col"></th><th scope="col">Sitio con formulario de contacto</th><th scope="col">MV Tránsito</th></tr></thead>
             <tbody>
               <tr><th scope="row">En el momento del choque</th><td>Un teléfono para llamar después</td><td>Guía paso a paso, por voz, en el lugar</td></tr>
+              <tr><th scope="row">Tu seguro</th><td>Buscás el teléfono en la póliza</td><td>Siniestros, auxilio y WhatsApp de tu aseguradora a un toque</td></tr>
               <tr><th scope="row">La prueba</th><td>Fotos sueltas en el teléfono</td><td>Evidencia por categoría, con fecha, ubicación y sello</td></tr>
               <tr><th scope="row">Los plazos</th><td>Los averiguás cuando consultás</td><td>Calculados desde el día del hecho, con la norma</td></tr>
+              <tr><th scope="row">Los recordatorios</th><td>Dependen de tu memoria</td><td>Plazos y vencimientos en el calendario del teléfono</td></tr>
               <tr><th scope="row">La consulta</th><td>Contás todo de nuevo</td><td>El profesional recibe el legajo completo</td></tr>
               <tr><th scope="row">Fecha cierta</th><td>Se resuelve aparte</td><td>Acta del escribano pedida desde el legajo</td></tr>
               <tr><th scope="row">Seguimiento</th><td>Llamadas y mensajes</td><td>Estado del caso, notas y bitácora en el mismo lugar</td></tr>
@@ -249,13 +280,29 @@
       </div>
     </section>
 
+    <!-- ============ IPHONE ============ -->
+    <section class="banda" id="iphone">
+      <div class="ancho">
+        <p class="sobre oscuro">En iPhone</p>
+        <h2>Instalala desde Safari, en tres toques.</h2>
+        <p class="lead">Agregada a la pantalla de inicio funciona como una app: abre a pantalla completa, con la voz de Vera, y sin señal después de la primera vez.</p>
+        <ol class="pasos-iphone">
+          <li><b>Abrí la app en Safari</b><span>Tiene que ser Safari: <a href="app/">abrila desde este enlace</a>.</span></li>
+          <li><b>Tocá Compartir</b><span>El cuadrado con la flecha hacia arriba, abajo en la pantalla.</span></li>
+          <li><b>«Agregar a pantalla de inicio»</b><span>Aparece el escudo de MV Tránsito con tus otras apps.</span></li>
+        </ol>
+        <p class="aclaracion">Todavía no está en la App Store. Mientras tanto, esta es la forma de tenerla en el iPhone, con todo lo que hace la app.</p>
+      </div>
+    </section>
+
     <!-- ============ CIERRE ============ -->
     <section class="cierre">
       <div class="ancho">
         <h2>Ojalá no la necesites. Pero si pasa, que esté instalada.</h2>
         <div class="acciones centro">
           <a class="btn ambar" href="app/">Abrir MV Tránsito</a>
-          <a class="btn claro" href="descargas/mv-transito.apk" download>Descargar para Android</a>
+          <a class="btn claro" href="descargas/mv-transito.apk" download data-android>Descargar para Android</a>
+          <a class="btn claro" href="#iphone" data-iphone>En iPhone</a>
         </div>
         <p class="pie-cierre">Cargá tu vehículo y tu seguro ahora, con tiempo: en un siniestro ya quedan anotados.</p>
       </div>

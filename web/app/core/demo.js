@@ -178,7 +178,10 @@ const PASOS_TODOS = ['heridos', 'seguridad', 'tipo', 'lugar', 'fotos', 'tercero'
 export function sembrarDemo(ahora = new Date()) {
   const base = ahora.getTime();
   const imagenes = {};
-  const vehiculos = VEHICULOS.map((v) => ({ ...v, vencimiento: new Date(base + 200 * DIA).toISOString().slice(0, 10) }));
+  // El seguro del auto vence en tres semanas: así la demo muestra cómo avisa un vencimiento.
+  const dia = (dias) => new Date(base + dias * DIA).toISOString().slice(0, 10);
+  const vehiculos = VEHICULOS.map((v, i) => ({ ...v, vencimiento: dia(i === 0 ? 21 : 200) }));
+  const usuario = { ...USUARIO_DEMO, contacto: { nombre: 'Martín Fernández (demo)', whatsapp: '' }, libretaVence: dia(400) };
   const ordenados = [...CASOS].sort((a, b) => b.dias - a.dias);
 
   const legajos = ordenados.map((c, i) => {
@@ -232,5 +235,5 @@ export function sembrarDemo(ahora = new Date()) {
       sello: null, sellarAlSembrar: Boolean(c.sellar), bitacora, demo: true,
     };
   });
-  return { usuario: { ...USUARIO_DEMO }, vehiculos, legajos, imagenes };
+  return { usuario, vehiculos, legajos, imagenes };
 }

@@ -43,3 +43,9 @@ if (nota) {
     nota.textContent = `APK de prueba ${apk.version} · ${(apk.tamano / 1048576).toFixed(1)} MB · fuera de Google Play: al instalarlo, Android te pide permitir «orígenes desconocidos».`;
   }).catch(() => {});
 }
+
+// En un iPhone no se ofrece el APK (no se puede instalar): el botón principal pasa a ser el de iPhone.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  for (const a of document.querySelectorAll('[data-android]')) a.hidden = true;
+  document.getElementById('nota-apk')?.setAttribute('hidden', '');
+}

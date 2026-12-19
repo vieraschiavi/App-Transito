@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atajo al mantener apretado el ícono: abre el marcador con el 911 ya escrito. No llama solo. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="llamar_911"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/atajo_911_corto"
+        android:shortcutLongLabel="@string/atajo_911_largo">
+        <intent
+            android:action="android.intent.action.DIAL"
+            android:data="tel:911" />
+    </shortcut>
+</shortcuts>

@@ -45,7 +45,7 @@ img, video { max-width: 100%; display: block; }
 .heroe-grilla { display: grid; gap: 44px; align-items: center; }
 @media (min-width: 900px) { .heroe { padding: 84px 0 96px; } .heroe-grilla { grid-template-columns: 1.15fr .85fr; gap: 56px; } }
 .sobre { text-transform: uppercase; letter-spacing: .14em; font-size: 12.5px; font-weight: 800; color: var(--amber); margin-bottom: 14px; }
-.sobre.oscuro { color: var(--amber2); }
+.sobre.oscuro { color: #8f5600; }   /* ámbar oscuro: 5,6:1 sobre el fondo claro */
 h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.03; letter-spacing: -.03em; font-weight: 850; }
 h1 em { font-style: normal; color: var(--amber); }
 .bajada { margin-top: 20px; font-size: clamp(17px, 2.1vw, 20px); color: #cfdcee; max-width: 34em; }
@@ -75,6 +75,20 @@ h3 { font-size: 19px; line-height: 1.25; letter-spacing: -.01em; }
 @media (min-width: 860px) { .dos-col { grid-template-columns: 1fr 1fr; gap: 32px; } .dos-col.centro { align-items: center; margin-top: 0; } }
 .pila { display: grid; gap: 18px; align-content: start; }
 
+/* Seis tarjetas: de a una, de a dos o de a tres. Nunca de a cuatro, que deja dos sueltas abajo. */
+.toques { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px) { .toques { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 980px) { .toques { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.toque { background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 20px; box-shadow: var(--sombra); }
+.toque .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; margin-bottom: 12px; background: #e8f0fd; color: #2563c9; }
+.toque .ic svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.toque .ic.rojo { background: #fdecec; color: #b3262c; }
+.toque .ic.ambar { background: #fff6e0; color: #8a5800; }
+.toque .ic.verde { background: #e3f6f0; color: #0a6f56; }
+.toque .ic.violeta { background: #efeafd; color: #6b4bd8; }
+.toque .ic.navy { background: #e4e9f1; color: var(--navy); }
+.toque p { margin-top: 6px; color: var(--gris); font-size: 15.5px; }
+.pie-toques { margin-top: 22px; color: var(--gris); max-width: 46em; }
 .paso { background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 26px; box-shadow: var(--sombra); }
 .paso .num { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--navy); color: var(--amber); font-weight: 850; font-size: 19px; margin-bottom: 16px; }
 .paso p { margin-top: 8px; color: var(--gris); font-size: 16px; }
@@ -178,3 +192,18 @@ summary::-webkit-details-marker { display: none; }
 .pie b { color: #fff; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .caso img { transition: none; } }
+
+/* Pantallas angostas: un teléfono largo no puede ensanchar la tarjeta de su aseguradora. */
+.aseg { min-width: 0; flex-wrap: wrap; }
+.aseg span { white-space: normal; overflow-wrap: anywhere; text-align: right; }
+
+/* En iPhone: los tres pasos para agregar la web a la pantalla de inicio. */
+.pasos-iphone { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); counter-reset: paso; }
+@media (min-width: 760px) { .pasos-iphone { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pasos-iphone li { counter-increment: paso; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 20px 20px 20px 64px; position: relative; box-shadow: var(--sombra); }
+.pasos-iphone li::before { content: counter(paso); position: absolute; left: 18px; top: 18px; width: 32px; height: 32px; border-radius: 10px; background: var(--navy); color: var(--amber); font-weight: 850; display: grid; place-items: center; }
+.pasos-iphone b { display: block; }
+.pasos-iphone span { display: block; margin-top: 4px; color: var(--gris); font-size: 15px; }
+
+/* Lo que se oculta queda oculto aunque su clase le dé un display (los botones de descarga en iPhone). */
+[hidden] { display: none !important; }

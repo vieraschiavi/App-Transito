@@ -7,27 +7,16 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DEGRADE, ESCUDO, svg, arranque } from './marca.mjs';
+
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const RES = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'android', 'app', 'src', 'main', 'res');
-const NAVY = '#0a1a2f';
-const AMBAR = '#f5b83d';
-const DEGRADE = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5b83d"/><stop offset="1" stop-color="#e39a2e"/></linearGradient></defs>';
-const ESCUDO = `<path d="M256 96 120 152v104c0 80 56 140 136 160 80-20 136-80 136-160V152z" fill="${NAVY}"/>
-  <path d="M256 176v64M256 272v64" stroke="${AMBAR}" stroke-width="28" stroke-linecap="round"/>`;
-
-const svg = (contenido) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">${contenido}</svg>`;
 const CUADRADO = svg(`${DEGRADE}<rect x="20" y="20" width="472" height="472" rx="104" fill="url(#g)"/>${ESCUDO}`);
 const REDONDO = svg(`${DEGRADE}<circle cx="256" cy="256" r="240" fill="url(#g)"/><g transform="translate(256 256) scale(.9) translate(-256 -256)">${ESCUDO}</g>`);
 // Ícono adaptativo: Android recorta el 108 dp a la forma del teléfono; el dibujo vive en los 66 dp del centro.
 const FRENTE = svg(`<g transform="translate(256 256) scale(.78) translate(-256 -256)">${ESCUDO}</g>`);
-const arranque = (ancho, alto) => {
-  const lado = Math.round(Math.min(ancho, alto) * 0.3);
-  return `<div style="width:${ancho}px;height:${alto}px;background:${NAVY};display:grid;place-items:center">
-    <div style="width:${lado}px;height:${lado}px">${svg(`${DEGRADE}<rect width="512" height="512" rx="112" fill="url(#g)"/>${ESCUDO}`)}</div></div>`;
-};
-
 const DENSIDADES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const ARRANQUES = {
   drawable: [480, 320],

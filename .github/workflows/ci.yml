@@ -10,6 +10,10 @@ on:
         description: Compilar también el APK de Android
         type: boolean
         default: false
+      ios:
+        description: Compilar también la app de iPhone (simulador, sin firmar)
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -59,3 +63,30 @@ jobs:
           path: |
             web/descargas/mv-transito.apk
             web/descargas/mv-transito.json
+
+  # La app de iPhone solo se compila en una Mac. Este job prueba que el proyecto de Xcode compila
+  # (para el simulador y sin firmar). Para instalarla en un iPhone o subirla a la App Store hace
+  # falta firmarla con una cuenta del Apple Developer Program: ver docs/IOS.md.
+  ios:
+    name: App de iPhone (compilación)
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    needs: verificar
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ios
+      - name: Compilar para el simulador
+        run: >-
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mv-transito-ios-simulador
+          path: build/ios/Build/Products/Debug-iphonesimulator/App.app

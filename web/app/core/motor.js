@@ -7,6 +7,32 @@ import { normalizar, raices, raiz } from './texto.js';
 
 // Señales de que hay una persona en riesgo: pasan por delante de cualquier otra respuesta.
 const URGENCIA = /\b(herid[oa]s?|lesionad[oa]s?|sangr\w*|inconscient\w*|no respira|atrapad[oa]s?|desmay\w*|convulsion\w*|se muere|murio|fallec\w*|no se mueve|no reacciona)\b/;
+// "No hay heridos", "nadie salió lastimado": la palabra está, la urgencia no.
+const NEGADORES = new Set(['no', 'sin', 'nadie', 'ningun', 'ninguno', 'ninguna', 'ni', 'tampoco', 'nunca']);
+// Algo que pasó hace tiempo no es una emergencia de ahora.
+const PASADO = /\bhace (?:\w+ ){0,2}(?:dias?|semanas?|mes|meses|anos?)\b|\b(?:el ano|el mes|la semana) pasad[oa]\b|\b(?:ayer|anteayer|antes de ayer)\b/;
+// Preguntas sobre qué cubre o cómo se reclama: se contestan, con el 911 como recordatorio arriba.
+const INFORMATIVA = /\b(?:cubre|cubren|cobertura|indemniza\w*|cuanto (?:se )?(?:paga|cobra|pagan)|plazos?|prescrib\w*|reclam\w*|que es|para que sirve|quien paga)\b/;
+
+/**
+ * ¿Hay una persona en riesgo ahora? 'si': se responde con la emergencia. 'aviso': la pregunta es
+ * informativa pero nombra heridos; se contesta y se recuerda el 911. 'descartada': nombra heridos
+ * para decir que no los hay, o habla de algo que ya pasó. 'no': no los nombra.
+ */
+export function urgenciaDe(textoNormalizado) {
+  const t = textoNormalizado;
+  let nombra = false;
+  let hay = false;
+  for (const m of t.matchAll(new RegExp(URGENCIA.source, 'g'))) {
+    nombra = true;
+    const antes = t.slice(0, m.index).trim().split(' ').slice(-3);
+    if (!antes.some((p) => NEGADORES.has(p))) { hay = true; break; }
+  }
+  if (!nombra) return 'no';
+  if (!hay || PASADO.test(t)) return 'descartada';
+  return INFORMATIVA.test(t) ? 'aviso' : 'si';
+}
+
 const SALUDO = /^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|hey|ey)\b/;
 const GRACIAS = /\b(gracias|muchas gracias|genial gracias|te agradezco|barbaro gracias)\b/;
 
@@ -38,7 +64,8 @@ function puntuar(idx, textoNorm, raicesPregunta) {
  * @param {string} pregunta
  * @param {{ tipo?: string }} contexto  tipo de siniestro del legajo abierto, si hay
  * @returns {{ id: string, entrada: object|null, texto: string, voz: string, audio: string,
- *             confianza: number, sugerencias: object[], derivar: string|null, urgente: boolean }}
+ *             confianza: number, sugerencias: object[], derivar: string|null, urgente: boolean,
+ *             aviso911: boolean }}  aviso911: la pregunta nombra heridos; se contesta y se recuerda el 911
  */
 export function responder(pregunta, contexto = {}) {
   const t = normalizar(pregunta);
@@ -47,12 +74,16 @@ export function responder(pregunta, contexto = {}) {
 
   if (!t) return frase('saludo');
 
-  if (URGENCIA.test(t)) return armar(KB_POR_ID.emergencia_heridos, 99, true);
+  const urgencia = urgenciaDe(t);
+  if (urgencia === 'si') return armar(KB_POR_ID.emergencia_heridos, 99, true);
+  const aviso911 = urgencia === 'aviso';
 
   const rs = raices(t);
   let mejor = null;
   let segundo = null;
   for (const idx of INDICE) {
+    // Si la persona dijo que no hay heridos, la respuesta de emergencia no puede ganar por sus palabras.
+    if (urgencia === 'descartada' && idx.id === 'emergencia_heridos') continue;
     let p = puntuar(idx, t, rs);
     // Un empujón chico a las entradas del tipo de caso que la persona tiene abierto.
     if (p > 0 && contexto.tipo && TIPO_A_KB[contexto.tipo]?.includes(idx.id)) p += 1;
@@ -69,9 +100,9 @@ export function responder(pregunta, contexto = {}) {
     if (SALUDO.test(t) && rs.length <= 3) return frase('saludo');
     if (GRACIAS.test(t)) return frase('gracias');
     const r = frase('no_se');
-    return { ...r, confianza: 0, derivar: 'abogado' };
+    return { ...r, confianza: 0, derivar: 'abogado', aviso911 };
   }
-  return armar(KB_POR_ID[mejor.idx.id], mejor.p, false, segundo && segundo.p >= UMBRAL ? [segundo.idx.id] : []);
+  return { ...armar(KB_POR_ID[mejor.idx.id], mejor.p, false, segundo && segundo.p >= UMBRAL ? [segundo.idx.id] : []), aviso911 };
 }
 
 function sugeridas(ids) {
@@ -82,7 +113,7 @@ function armar(entrada, confianza, urgente, extra = []) {
   const ids = [...new Set([...extra, ...(entrada.sugerir ?? [])])].filter((id) => id !== entrada.id).slice(0, 3);
   return {
     id: entrada.id, entrada, texto: entrada.respuesta, voz: entrada.voz, audio: `kb_${entrada.id}`,
-    confianza, sugerencias: sugeridas(ids), derivar: entrada.derivar ?? null, urgente,
+    confianza, sugerencias: sugeridas(ids), derivar: entrada.derivar ?? null, urgente, aviso911: false,
   };
 }
 

@@ -27,6 +27,11 @@ const ESPERADO = [
   ['¿qué hago si choqué?', 'primeros_pasos'],
   ['me chocaron de atrás', 'primeros_pasos'],
   ['choque en cadena de tres autos', 'cadena'],
+  ['necesito una grúa', 'auxilio_ruta'],
+  ['necesito una grúa, estoy en la ruta', 'auxilio_ruta'],
+  ['se me cruzó un caballo en la ruta', 'animal'],
+  ['me quedé tirado en la ruta', 'auxilio_ruta'],
+  ['cómo pongo las balizas en ruta', 'balizas'],
 ];
 
 for (const [pregunta, id] of ESPERADO) {

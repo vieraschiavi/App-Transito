@@ -11,7 +11,8 @@ export const FECHA_DIRECTORIO = '2026-12-19';
 
 export const EMERGENCIAS = Object.freeze([
   { id: '911', nombre: 'Emergencia 911', telefono: '911', principal: true,
-    para: 'Heridos, incendio, riesgo o cualquier siniestro: policía, bomberos y ambulancia desde un solo número.',
+    para: 'Heridos, incendio, riesgo o cualquier siniestro: policía, bomberos y ambulancia desde un solo número. Se puede llamar desde un celular sin saldo.',
+    sinSaldo: 'https://www.gub.uy/unidad-nacional-seguridad-vial/comunicacion/publicaciones/que-hacer-frente-un-siniestro-de-transito',
     fuente: 'https://www.gub.uy/ministerio-interior/tramites-y-servicios/servicios/emergencia-9-1-1' },
   { id: '105', nombre: 'SAME 105', telefono: '105',
     para: 'Emergencia médica de salud pública (ASSE). En un siniestro conviene llamar al 911, que despacha al SAME.',
@@ -22,6 +23,15 @@ export const EMERGENCIAS = Object.freeze([
   { id: '108', nombre: 'Policía Caminera', telefono: '108', aviso: 'Vigencia sin confirmar en fuentes actuales: si no conecta, 911.',
     para: 'Siniestros en rutas nacionales. Figura en el Plan Nacional de Numeración; el Ministerio hoy solo publica el 911.',
     fuente: 'https://www.gub.uy/ministerio-interior/tramites-y-servicios/servicios/destacamentos-policia-caminera' },
+]);
+
+// Asistencia en ruta que no depende del seguro de cada uno. Dato del folleto que Corporación Vial del
+// Uruguay enlaza en su sitio (Servicios → Auxilio Mecánico). El folleto es viejo: se muestra con ese aviso.
+export const EN_RUTA = Object.freeze([
+  { id: 'cvu', nombre: 'Auxilio mecánico en ruta (CVU)', telefono: '*288',
+    para: 'Gratis, las 24 horas, para autos en las rutas nacionales con peaje: mecánica ligera, rescate y traslado hasta la base más cercana. Se llama desde el celular. No cubre camiones ni ómnibus.',
+    aviso: 'Si *288 no conecta, llamá al auxilio de tu seguro o al 911.',
+    fuente: 'https://www.cvu.com.uy/Descargas/CVU-Folleto-Diptico-Auxilio-Mecanico.pdf' },
 ]);
 
 export const ORGANISMOS = Object.freeze([
@@ -35,6 +45,13 @@ export const ORGANISMOS = Object.freeze([
     para: 'Lesiones causadas por un vehículo sin SOA, no identificado o hurtado: UNASEV asigna la aseguradora. Requiere parte policial.',
     enlace: 'https://www.gub.uy/tramites/reclamos-seguro-obligatorio-automoviles',
     fuente: 'https://www.gub.uy/tramites/reclamos-seguro-obligatorio-automoviles' },
+  { id: 'unasev_guia', nombre: 'Qué hacer frente a un siniestro (UNASEV)', telefono: null,
+    para: 'Recomendaciones oficiales para quien llega primero: revisar el lugar, llamar al 911 y atender sin exponerse.',
+    enlace: 'https://www.gub.uy/unidad-nacional-seguridad-vial/comunicacion/publicaciones/que-hacer-frente-un-siniestro-de-transito',
+    fuente: 'https://www.gub.uy/unidad-nacional-seguridad-vial/comunicacion/publicaciones/que-hacer-frente-un-siniestro-de-transito' },
+  { id: 'sucive', nombre: 'SUCIVE · patente y multas', telefono: null,
+    para: 'Consulta de deuda de patente, infracciones de tránsito y valor de la patente de un vehículo.',
+    enlace: 'https://www.sucive.gub.uy/', fuente: 'https://www.sucive.gub.uy/' },
   { id: 'profesionales', nombre: 'Consulta de profesionales (Poder Judicial)', telefono: null,
     para: 'Verificá que un abogado o escribano esté habilitado, por nombre, cédula o matrícula.',
     enlace: 'https://profesionales.poderjudicial.gub.uy/tyj_dmz/servlet/consultaprofesionales',
@@ -117,10 +134,17 @@ export const ASEGURADORAS = Object.freeze([
 
 export const ASEGURADORA_POR_ID = Object.freeze(Object.fromEntries(ASEGURADORAS.map((a) => [a.id, a])));
 
-/** Busca una aseguradora por el nombre que la persona escribió ("bse", "Banco de Seguros", "ex HDI"). */
+/**
+ * Busca una aseguradora por el nombre que la persona escribió ("bse", "Banco de Seguros", "ex HDI").
+ * Tiene que coincidir con el nombre, el nombre corto o un alias (entero, o como palabras completas
+ * dentro de lo escrito: "seguro del BSE"). Un nombre genérico ("Seguros", "Uruguay") no es ninguna:
+ * mostrar el teléfono de una aseguradora que no es la de la persona es peor que no mostrar nada.
+ */
 export function buscarAseguradora(texto) {
-  const t = String(texto ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const plano = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
+  const t = plano(texto);
   if (!t) return null;
-  return ASEGURADORAS.find((a) => [a.nombre, a.nombre_corto, ...a.alias]
-    .some((n) => { const k = n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return k === t || t.includes(k) || k.includes(t); })) ?? null;
+  const dentro = ` ${t} `;
+  return ASEGURADORAS.find((a) => [a.nombre, a.nombre_corto, ...a.alias].map(plano)
+    .some((k) => k && (k === t || dentro.includes(` ${k} `)))) ?? null;
 }

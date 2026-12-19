@@ -2,6 +2,8 @@
 // Son los generales de la ley. No contemplan interrupciones, suspensiones ni lo que diga cada póliza:
 // por eso cada uno lleva su fuente y la app los presenta como referencia a confirmar con el abogado.
 
+import { diaDe } from './calendario.js';
+
 const DIA = 24 * 60 * 60 * 1000;
 const IMPO = 'https://www.impo.com.uy/bases';
 
@@ -20,16 +22,23 @@ export const DIAS_HABILES_RESPUESTA_SOA = 30;
 
 function sumar(fecha, { dias = 0, anios = 0 }) {
   const f = new Date(fecha);
-  if (anios) f.setFullYear(f.getFullYear() + anios);
+  if (anios) {
+    const mes = f.getMonth();
+    f.setFullYear(f.getFullYear() + anios);
+    // 29 de febrero + N años no existe en un año común: vence el 28, no el 1.º de marzo.
+    if (f.getMonth() !== mes) f.setDate(0);
+  }
   if (dias) f.setDate(f.getDate() + dias);
   return f;
 }
 
+// Los días se cuentan en el calendario de Uruguay, igual que los recordatorios que se mandan al
+// calendario del teléfono: quien abra la app desde otro huso ve las mismas fechas.
+const diaUTC = (fecha) => Date.parse(`${diaDe(fecha)}T00:00:00Z`);
+
 /** Días de calendario entre dos fechas, ignorando la hora (negativo si ya pasó). */
 export function diasEntre(desde, hasta) {
-  const a = new Date(desde); a.setHours(0, 0, 0, 0);
-  const b = new Date(hasta); b.setHours(0, 0, 0, 0);
-  return Math.round((b - a) / DIA);
+  return Math.round((diaUTC(hasta) - diaUTC(desde)) / DIA);
 }
 
 /** Suma días hábiles (lunes a viernes). NO descuenta feriados: el resultado es aproximado. */
@@ -37,8 +46,8 @@ export function sumarDiasHabiles(fecha, n) {
   const f = new Date(fecha);
   let faltan = n;
   while (faltan > 0) {
-    f.setDate(f.getDate() + 1);
-    const d = f.getDay();
+    f.setTime(f.getTime() + DIA);
+    const d = new Date(diaUTC(f)).getUTCDay();
     if (d !== 0 && d !== 6) faltan -= 1;
   }
   return f;
@@ -71,13 +80,14 @@ export function plazosDe(legajo, hoy = new Date()) {
   if (tieneSeguro) {
     const avisado = Boolean(legajo.hecho.avisoAseguradora?.hecho);
     agregar('aviso_aseguradora', avisado);
-    agregar('documentacion_aseguradora', false);
+    agregar('documentacion_aseguradora', Boolean(legajo.hecho.documentacionAseguradora?.hecho));
   }
   // Sin lesionados no hay reclamo por SOA. Si todavía no se sabe (null), se muestra igual.
   if (legajo.hecho.lesionados !== false) agregar('soa');
   agregar('civil');
 
-  if (legajo.reclamo?.fecha) {
+  // La respuesta en 30 días hábiles es la del reclamo por SOA: sin lesionados no hay tal reclamo.
+  if (legajo.reclamo?.fecha && legajo.hecho.lesionados !== false) {
     const vence = sumarDiasHabiles(legajo.reclamo.fecha, DIAS_HABILES_RESPUESTA_SOA);
     const restan = diasEntre(hoy, vence);
     out.push({ id: 'respuesta_soa', nombre: 'Respuesta de la aseguradora al reclamo por SOA', vence: vence.toISOString(), restan,
@@ -87,9 +97,15 @@ export function plazosDe(legajo, hoy = new Date()) {
   return out;
 }
 
-/** El plazo que más apura entre los que no están cumplidos. */
+/** Cuánto tiempo se sigue avisando de un plazo que venció sin que se marcara como cumplido. */
+export const DIAS_AVISO_VENCIDO = 30;
+
+/**
+ * El plazo que más apura entre los que no están cumplidos. Uno que venció hace poco sin cumplirse
+ * sigue apurando (es justo cuando más importa avisar); uno vencido hace mucho ya no se muestra acá.
+ */
 export function plazoMasProximo(legajo, hoy = new Date()) {
-  const abiertos = plazosDe(legajo, hoy).filter((p) => p.estado !== 'cumplido' && p.estado !== 'vencido');
+  const abiertos = plazosDe(legajo, hoy).filter((p) => p.estado !== 'cumplido' && p.restan >= -DIAS_AVISO_VENCIDO);
   return abiertos.sort((a, b) => a.restan - b.restan)[0] ?? null;
 }
 

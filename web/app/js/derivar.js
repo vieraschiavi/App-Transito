@@ -1,15 +1,23 @@
 // Enviar un legajo al abogado o al escribano, y exportarlo.
 
-import { estado, guardarLegajo } from './estado.js';
+import { estado, modificarLegajo } from './estado.js';
 import { html, icono, hoja, toast, esc } from './ui.js';
 import { abrirExterno, entregarArchivo } from './plataforma.js';
 import { archivos } from './db.js';
-import { resumenTexto, registrarDerivacion, exportable, cambiarEstado } from '../core/legajo.js';
+import { resumenTexto, registrarDerivacion, exportable, cambiarEstado, nombreSeguro } from '../core/legajo.js';
 import { enlaceWhatsApp, enlaceMail } from '../core/enlaces.js';
 import { contactoListo } from '../core/config.js';
 import { TIPO_POR_ID, ESTADO_POR_ID, CATEGORIA_POR_ID } from '../core/tipos.js';
 import { plazosDe } from '../core/plazos.js';
 import { fechaLarga, fechaCorta } from '../core/texto.js';
+
+/** "Sacada con la app el…" o "Elegida de la galería, cargada el…": nunca se presenta la carga como la toma. */
+function rotuloCarga(e) {
+  const cuando = fechaLarga(e.capturada, { hora: true });
+  if (e.origen === 'camara') return `Sacada con la app el ${cuando}`;
+  if (e.origen === 'galeria') return `Elegida de la galería · cargada el ${cuando}${e.fechaArchivo ? ` · fecha del archivo: ${fechaLarga(e.fechaArchivo, { hora: true })}` : ''}`;
+  return `Cargada el ${cuando}`;
+}
 
 const aDataURL = (blob) => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mal(r.error); r.readAsDataURL(blob); });
 
@@ -35,11 +43,13 @@ export function derivar(legajo, a, alEnviar) {
   h.raiz.querySelectorAll('[data-canal]').forEach((b) => b.addEventListener('click', async () => {
     const canal = b.dataset.canal;
     abrirExterno(canal === 'WhatsApp' ? wsp : mail);
-    let l = registrarDerivacion(legajo, a, canal);
-    if (l.estado === 'en_calle') l = cambiarEstado(l, 'abierto', 'sistema');
-    await guardarLegajo(l);
+    // Sobre el legajo como está guardado ahora: esta hoja puede haberse abierto con una copia de hace un rato.
+    const l = await modificarLegajo(legajo.id, (actual) => {
+      const con = registrarDerivacion(actual, a, canal);
+      return con.estado === 'en_calle' ? cambiarEstado(con, 'abierto', 'sistema') : con;
+    });
     h.cerrar();
-    toast(`Anotado en la bitácora: enviado al ${a}`);
+    toast(`Se abrió ${canal} con el resumen. Queda anotado en el legajo.`);
     alEnviar?.(l);
   }));
   h.raiz.querySelector('[data-copiar]').addEventListener('click', async () => {
@@ -87,12 +97,12 @@ ${legajo.testigos.length ? `<h2>Testigos</h2><table>${legajo.testigos.map((t) =>
 <p class="n">Plazos generales de la ley, calculados desde la fecha del hecho. No contemplan interrupciones ni lo que disponga cada póliza.</p>
 <h2>Evidencia (${legajo.evidencias.length})</h2>
 ${legajo.sello ? `<p class="n">Sello del conjunto (SHA-256): <code>${esc(legajo.sello.hash)}</code> · ${esc(fechaLarga(legajo.sello.ts, { hora: true }))}</p>` : '<p class="n">Legajo sin sellar.</p>'}
-<div class="g">${fotos.map(({ e, src }) => `<figure>${src ? `<img src="${src}" alt="">` : ''}<figcaption><b>${esc(CATEGORIA_POR_ID[e.categoria]?.nombre ?? e.categoria)}</b><br>${esc(fechaLarga(e.capturada, { hora: true }))}${e.lat != null ? ` · ${e.lat}, ${e.lng}` : ''}<br><code>${esc(e.sha256 ?? '')}</code>${e.credito ? `<br>Foto de archivo: ${esc(e.credito)}` : ''}</figcaption></figure>`).join('')}</div>
-<p class="n">La huella SHA-256 prueba que cada archivo no cambió desde que se cargó. No prueba la autoría ni da fecha cierta frente a terceros: para eso corresponde un acta notarial.</p>
+<div class="g">${fotos.map(({ e, src }) => `<figure>${src ? `<img src="${src}" alt="">` : ''}<figcaption><b>${esc(CATEGORIA_POR_ID[e.categoria]?.nombre ?? e.categoria)}</b><br>${esc(rotuloCarga(e))}${typeof e.lat === 'number' && typeof e.lng === 'number' ? `<br>Ubicación del teléfono al sacarla: ${esc(`${e.lat}, ${e.lng}`)}` : ''}<br><code>${esc(e.sha256 ?? '')}</code>${e.credito ? `<br>Foto de archivo: ${esc(e.credito)}` : ''}</figcaption></figure>`).join('')}</div>
+<p class="n">La fecha de cada archivo es la del momento en que entró al legajo. En una foto elegida de la galería, esa no es la fecha en que se sacó. La huella SHA-256 es la de la copia guardada en el legajo (achicada para poder enviarla) y prueba que no cambió desde que se cargó. No prueba la autoría ni da fecha cierta frente a terceros: para eso corresponde un acta notarial.</p>
 ${legajo.notasExperto.length ? `<h2>Notas del profesional</h2><table>${legajo.notasExperto.map((n) => fila(`${fechaCorta(n.ts)} · ${n.autor}`, n.texto)).join('')}</table>` : ''}
 <h2>Bitácora</h2><table>${legajo.bitacora.map((b) => fila(fechaLarga(b.ts, { hora: true }), `${b.accion}${b.detalle ? ` — ${b.detalle}` : ''} (${b.actor})`)).join('')}</table>
 </body></html>`;
-  const res = await entregarArchivo(`Legajo-${legajo.numero}.html`, new Blob([doc], { type: 'text/html' }), `Legajo ${legajo.numero}`);
+  const res = await entregarArchivo(`Legajo-${nombreSeguro(legajo.numero)}.html`, new Blob([doc], { type: 'text/html' }), `Legajo ${legajo.numero}`);
   if (res === 'descargado') toast('Legajo descargado: abrilo para verlo o imprimirlo en PDF');
   return res;
 }
@@ -106,5 +116,5 @@ export async function exportarLegajoDatos(legajo) {
     if (blob) binarios[e.id] = await aDataURL(blob);
   }
   const contenido = JSON.stringify({ ...exportable(legajo), binarios });
-  return entregarArchivo(`Legajo-${legajo.numero}.mvt.json`, new Blob([contenido], { type: 'application/json' }), `Legajo ${legajo.numero}`);
+  return entregarArchivo(`Legajo-${nombreSeguro(legajo.numero)}.mvt.json`, new Blob([contenido], { type: 'application/json' }), `Legajo ${legajo.numero}`);
 }

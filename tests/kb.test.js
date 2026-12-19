@@ -24,7 +24,8 @@ test('cada entrada de la base tiene lo mínimo para responder por texto y por vo
 });
 
 test('las fuentes son enlaces https a sitios oficiales o de los colegios profesionales', () => {
-  const OFICIALES = /^https:\/\/([\w-]+\.)*(impo\.com\.uy|gub\.uy|colegiodeabogados\.org)\//;
+  // cvu.com.uy: Corporación Vial del Uruguay, la concesionaria estatal de las rutas nacionales (fuente del auxilio *288).
+  const OFICIALES = /^https:\/\/([\w-]+\.)*(impo\.com\.uy|gub\.uy|colegiodeabogados\.org|cvu\.com\.uy)\//;
   let conFuente = 0;
   for (const e of KB) {
     for (const f of e.fuentes) {

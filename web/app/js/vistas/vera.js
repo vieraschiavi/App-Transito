@@ -1,10 +1,11 @@
 // Chat con Vera, por texto o por voz. Responde al instante desde la base de conocimiento (con la voz
 // ya grabada). Si la IA en línea está activada y la base no tiene la respuesta, consulta al servidor.
 
-import { estado, leerLegajo, guardarLegajo, nuevoLegajo } from '../estado.js';
+import { estado, leerLegajo, guardarLegajo } from '../estado.js';
+import { empezarSiniestro } from '../siniestro.js';
 import { kv } from '../db.js';
 import { html, icono, formato, toast } from '../ui.js';
-import { decir, callar, alHablar, puedeEscuchar, escuchar } from '../voz.js';
+import { decir, callar, alHablar, puedeEscuchar, escuchar, precargar } from '../voz.js';
 import { derivar } from '../derivar.js';
 import { responder, porId, ATAJOS } from '../../core/motor.js';
 import { KB_POR_ID, FRASES } from '../../core/kb.js';
@@ -12,10 +13,21 @@ import { extraerDatos, aplicarDatosATercero } from '../../core/extraer.js';
 import { agregarMensaje, anotar } from '../../core/legajo.js';
 import { ASEGURADORAS } from '../../core/directorio.js';
 import { TIPO_POR_ID } from '../../core/tipos.js';
+import { normalizar } from '../../core/texto.js';
 import { enlaceTel } from '../../core/enlaces.js';
 
 const MAX_GENERAL = 60;
 
+// Los mismos topes que aplica el servidor: recortar acá evita que un mensaje largo lo haga rechazar todo.
+const MAX_PREGUNTA_IA = 600;
+const MAX_TEXTO_IA = 1200;
+const SI = /^(si|dale|ok|okey|anotalo|anota|anotalos|claro|por favor|obvio|bueno|listo)(\s|$)/;
+
+/**
+ * Consulta a la IA en línea. Viajan la pregunta y lo que Vera ya contestó de su base (texto público).
+ * NO viajan los mensajes anteriores de la persona ni los datos detectados: ahí puede haber matrículas,
+ * teléfonos o nombres de terceros, que no salen del teléfono.
+ */
 async function consultarIA(pregunta, historial, legajo) {
   const control = new AbortController();
   const corte = setTimeout(() => control.abort(), 20000);
@@ -23,8 +35,9 @@ async function consultarIA(pregunta, historial, legajo) {
     const r = await fetch(estado.config.iaEndpoint, {
       method: 'POST', headers: { 'content-type': 'application/json' }, signal: control.signal,
       body: JSON.stringify({
-        pregunta,
-        historial: historial.slice(-6).map((m) => ({ de: m.de, texto: m.kb ? KB_POR_ID[m.kb]?.voz ?? '' : m.texto })),
+        pregunta: pregunta.slice(0, MAX_PREGUNTA_IA),
+        historial: historial.filter((m) => m.de === 'vera' && m.kb && KB_POR_ID[m.kb]).slice(-4)
+          .map((m) => ({ de: 'vera', texto: KB_POR_ID[m.kb].voz.slice(0, MAX_TEXTO_IA) })),
         caso: legajo ? { tipo: TIPO_POR_ID[legajo.tipo].nombre, lesionados: legajo.hecho.lesionados, dias: Math.round((Date.now() - new Date(legajo.hecho.fecha)) / 86400000) } : null,
       }),
     });
@@ -42,7 +55,11 @@ export async function vista({ params, ir }) {
 
   async function persistir(m) {
     mensajes = [...mensajes, m];
-    if (legajo) { legajo = agregarMensaje(legajo, m.de, m.texto ?? '', m.kb ? { kb: m.kb } : {}, new Date(m.ts)); await guardarLegajo(legajo); } else await kv.set('chat_general', mensajes.slice(-MAX_GENERAL));
+    if (legajo) {
+      const extra = { ...(m.kb ? { kb: m.kb } : {}), ...(m.audio ? { audio: m.audio } : {}), ...(m.aviso911 ? { aviso911: true } : {}), ...(m.anotar ? { anotar: true } : {}), ...(m.ia ? { ia: true } : {}), ...(m.derivar ? { derivar: m.derivar } : {}) };
+      legajo = agregarMensaje(legajo, m.de, m.texto ?? '', extra, new Date(m.ts));
+      await guardarLegajo(legajo);
+    } else await kv.set('chat_general', mensajes.slice(-MAX_GENERAL));
   }
 
   return {
@@ -68,6 +85,7 @@ export async function vista({ params, ir }) {
         return html`<div class="msj vera"><span class="avatar ${ultimo ? 'ultimo' : ''}" style="width:34px;height:34px">${icono('mic', 'width="17" height="17"')}</span>
           <div class="burbuja-chat">
             ${e ? html`<p class="mini fuerte" style="margin-bottom:6px">${e.titulo}</p>` : ''}
+            ${m.aviso911 ? html`<a class="aviso peligro" href="${enlaceTel('911')}" style="margin-bottom:8px;text-decoration:none">${icono('telefono')}<span><b>Si hay alguien herido ahora, llamá al 911.</b></span></a>` : ''}
             ${formato(e ? e.respuesta : m.texto)}
             ${m.ia ? html`<p class="mini" style="margin-top:8px">Respuesta generada por IA sobre la base de MV Tránsito. Confirmala con el profesional.</p>` : ''}
             ${e?.fuentes?.length ? html`<div class="fuentes">Fuente: ${e.fuentes.map((f, n) => html`${n ? ' · ' : ''}<a href="${f.u}" target="_blank" rel="noopener">${f.t}</a>`)}</div>` : ''}
@@ -97,16 +115,18 @@ export async function vista({ params, ir }) {
           const e = m.kb ? KB_POR_ID[m.kb] : null;
           decir(e ? `kb_${e.id}` : m.audio, e ? e.voz : m.texto, { forzar: true });
         }));
-        conv.querySelector('[data-guia]')?.addEventListener('click', async () => { const l = await nuevoLegajo('choque', estado.vehiculos[0] ?? null); ir(`#/siniestro/${l.id}`); });
+        conv.querySelectorAll('[data-guia]').forEach((b) => b.addEventListener('click', () => empezarSiniestro(ir)));
         conv.querySelectorAll('[data-derivar]').forEach((b) => b.addEventListener('click', () => {
           if (legajo) derivar(legajo, b.dataset.derivar, (l) => { legajo = l; }); else ir('#/profesionales');
         }));
         conv.querySelector('[data-anotar]')?.addEventListener('click', anotarPendientes);
+        // Las respuestas que se pueden tocar en pantalla quedan listas para sonar sin espera.
+        precargar([...conv.querySelectorAll('[data-kb]')].map((b) => `kb_${b.dataset.kb}`));
         requestAnimationFrame(() => { raiz.scrollTop = raiz.scrollHeight; });
       }
 
       async function contestar(r) {
-        await persistir({ ts: new Date().toISOString(), de: 'vera', ...(r.entrada ? { kb: r.id } : { texto: r.texto, audio: r.audio }), ...(r.derivar && !r.entrada ? { derivar: r.derivar } : {}) });
+        await persistir({ ts: new Date().toISOString(), de: 'vera', ...(r.entrada ? { kb: r.id } : { texto: r.texto, audio: r.audio }), ...(r.derivar && !r.entrada ? { derivar: r.derivar } : {}), ...(r.aviso911 ? { aviso911: true } : {}) });
         pintar();
         decir(r.audio, r.voz);
       }
@@ -139,7 +159,7 @@ export async function vista({ params, ir }) {
         pintar();
 
         // "sí / dale / anotalo" después de que Vera ofreció anotar
-        if (pendientes && /^(si|sí|dale|ok|anotalo|anota|claro|por favor|obvio)\b/i.test(texto)) { await anotarPendientes(); return; }
+        if (pendientes && SI.test(normalizar(texto))) { await anotarPendientes(); return; }
 
         const datos = legajo ? extraerDatos(texto, ASEGURADORAS) : [];
         const r = responder(texto, { tipo: legajo?.tipo });
@@ -151,14 +171,24 @@ export async function vista({ params, ir }) {
           if (tambienPregunta) await contestar(r);
           pendientes = datos;
           const lista = datos.map((d) => `- ${d.etiqueta}: **${d.valor}**`).join('\n');
-          await persistir({ ts: new Date().toISOString(), de: 'vera', texto: `Detecté estos datos:\n${lista}\n\n¿Los anoto en el legajo como datos del otro vehículo?`, anotar: true });
+          await persistir({ ts: new Date().toISOString(), de: 'vera', texto: `Detecté estos datos:\n${lista}\n\n¿Los anoto en el legajo como datos del otro vehículo?`, anotar: true, audio: 'frase_detecte' });
           pintar();
-          if (!tambienPregunta) decir(null, 'Detecté estos datos. ¿Los anoto en el legajo como datos del otro vehículo?');
+          if (!tambienPregunta) decir('frase_detecte', FRASES.detecte.voz);
           return;
         }
 
-        if (r.confianza === 0 && estado.config.iaActiva && navigator.onLine) {
+        // Una pregunta con una matrícula, un teléfono, una cédula o un mail no sale del teléfono.
+        const conDatosDeAlguien = extraerDatos(texto, []).some((d) => ['matricula', 'telefono', 'ci', 'email', 'poliza'].includes(d.tipo));
+        if (r.confianza === 0 && estado.config.iaActiva && navigator.onLine && !conDatosDeAlguien) {
+          // La consulta en línea puede tardar: mientras tanto se ve que Vera está en eso.
+          const espera = document.createElement('div');
+          espera.className = 'msj vera';
+          espera.setAttribute('role', 'status');
+          espera.innerHTML = '<div class="burbuja-chat"><p class="chico">Vera está buscando la respuesta…</p></div>';
+          conv.appendChild(espera);
+          raiz.scrollTop = raiz.scrollHeight;
           const ia = await consultarIA(texto, mensajes, legajo);
+          espera.remove();
           if (ia) {
             await persistir({ ts: new Date().toISOString(), de: 'vera', texto: ia.texto, ia: true, derivar: ia.derivar ?? null });
             pintar();

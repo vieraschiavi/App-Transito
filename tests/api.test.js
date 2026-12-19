@@ -13,7 +13,10 @@ const texto = (t, stop = 'end_turn') => ({ stop_reason: stop, content: [{ type: 
 
 async function pedir(manejador, { metodo = 'POST', cuerpo, cabeceras = {} } = {}) {
   const res = { statusCode: 200, cabeceras: {}, setHeader(k, v) { this.cabeceras[k.toLowerCase()] = v; }, end(c) { this.cuerpo = c; } };
-  await manejador({ method: metodo, headers: { host: 'mvtransito.example', ...cabeceras }, body: cuerpo, socket: { remoteAddress: '10.0.0.1' } }, res);
+  // Como un navegador: todo POST lleva su Origin. Para probar un pedido sin él, se pasa `origin: undefined`.
+  const todas = { host: 'mvtransito.example', origin: 'https://mvtransito.example', ...cabeceras };
+  if (todas.origin === undefined) delete todas.origin;
+  await manejador({ method: metodo, headers: todas, body: cuerpo, socket: { remoteAddress: '10.0.0.1' } }, res);
   return { estado: res.statusCode, cabeceras: res.cabeceras, json: res.cuerpo ? JSON.parse(res.cuerpo) : null };
 }
 
@@ -128,4 +131,33 @@ test('la marca de derivación: se acepta solo al final y solo con los tres valor
   assert.deepEqual(separarDerivacion('Texto.\n\nderivar: Ninguno \n'), { texto: 'Texto.', derivar: null });
   assert.deepEqual(separarDerivacion('Texto sin marca.'), { texto: 'Texto sin marca.', derivar: null });
   assert.deepEqual(separarDerivacion('DERIVAR: juez\nTexto'), { texto: 'DERIVAR: juez\nTexto', derivar: null });
+});
+
+test('IA: un pedido sin Origin (curl, un script) no usa la clave', async () => {
+  const m = crearManejador({ cliente: iaFalsa(texto('ok')), entorno: {} });
+  const r = await pedir(m, { cuerpo: { pregunta: 'hola' }, cabeceras: { origin: undefined } });
+  assert.equal(r.estado, 403);
+  assert.equal(r.json.error, 'origen_no_permitido');
+});
+
+test('IA: el tope diario corta aunque cada origen esté dentro de su tope por minuto', async () => {
+  const m = crearManejador({ cliente: iaFalsa(texto('ok')), entorno: { MVT_IA_TOPE_DIARIO: '2' } });
+  assert.equal((await pedir(m, { cuerpo: { pregunta: 'uno' }, cabeceras: { 'x-real-ip': '1.1.1.1' } })).estado, 200);
+  assert.equal((await pedir(m, { cuerpo: { pregunta: 'dos' }, cabeceras: { 'x-real-ip': '2.2.2.2' } })).estado, 200);
+  const r = await pedir(m, { cuerpo: { pregunta: 'tres' }, cabeceras: { 'x-real-ip': '3.3.3.3' } });
+  assert.equal(r.estado, 429);
+  assert.equal(r.json.error, 'tope_diario');
+});
+
+test('IA: el tope por minuto usa la dirección que pone la plataforma, no la que manda el cliente', async () => {
+  const m = crearManejador({ cliente: iaFalsa(texto('ok')), tope: crearTope(1), entorno: {} });
+  const cab = (falsa) => ({ 'x-real-ip': '9.9.9.9', 'x-forwarded-for': falsa });
+  assert.equal((await pedir(m, { cuerpo: { pregunta: 'uno' }, cabeceras: cab('1.2.3.4') })).estado, 200);
+  assert.equal((await pedir(m, { cuerpo: { pregunta: 'dos' }, cabeceras: cab('5.6.7.8') })).estado, 429, 'cambiar x-forwarded-for no saltea el tope');
+});
+
+test('IA: un cuerpo ya leído por la plataforma también respeta el tope de tamaño', async () => {
+  const m = crearManejador({ cliente: iaFalsa(texto('ok')), entorno: {} });
+  const r = await pedir(m, { cuerpo: { pregunta: 'hola', relleno: 'x'.repeat(LIMITES.cuerpoBytes) } });
+  assert.equal(r.estado, 400);
 });

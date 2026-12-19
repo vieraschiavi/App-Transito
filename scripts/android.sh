@@ -18,6 +18,7 @@ if [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 24 ]; then
 fi
 
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+node scripts/precache.mjs
 npx cap sync android
 (cd android && ./gradlew --quiet assembleDebug)
 

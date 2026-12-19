@@ -21,9 +21,14 @@ export const GUION_VIDEO = Object.freeze([
     pasos: [{ tocar: '#btn-demo' }, { esperar: 2400 }, { ir: '#/vehiculos' }, { esperar: 2600 }, { bajar: 0.4 }],
   },
   {
+    id: 'emergencia',
+    voz: 'Lo urgente queda a un toque: el nueve once, la central de siniestros de tu seguro, la grúa, y un aviso con tu ubicación para quien vos elijas.',
+    pasos: [{ ir: '#/inicio' }, { esperar: 2600 }, { ir: '#/sos' }, { esperar: 2600 }, { bajar: 0.6 }, { esperar: 2200 }, { bajar: 0.6 }],
+  },
+  {
     id: 'guia',
     voz: 'Si te chocan, tocás un botón y Vera te guía paso a paso, con voz: primero la seguridad de las personas, después las fotos y los datos del otro conductor.',
-    pasos: [{ ir: '#/inicio' }, { esperar: 2400 }, { ir: '#/siniestro/leg_demo_estacionado' }, { esperar: 3200 }, { bajar: 0.5 }],
+    pasos: [{ ir: '#/siniestro/leg_demo_estacionado' }, { esperar: 3600 }, { bajar: 0.5 }],
   },
   {
     id: 'evidencia',
@@ -37,7 +42,7 @@ export const GUION_VIDEO = Object.freeze([
   },
   {
     id: 'plazos',
-    voz: 'En cada legajo ves tus plazos con la fecha límite, para que no se te venza ninguno.',
+    voz: 'En cada legajo ves tus plazos con la fecha límite, y los pasás al calendario del teléfono para que no se te venza ninguno.',
     pasos: [{ ir: '#/legajo/leg_demo_pasajero/plazos' }, { esperar: 2200 }, { bajar: 0.5 }],
   },
   {
