@@ -1,0 +1,366 @@
+[
+ {
+  "id": "kb_emergencia_heridos",
+  "texto": "Primero las personas. Llamá ya al nueve once. No muevas a los heridos salvo que corran peligro, y no muevas los vehículos: con lesionados hay que dejar todo como quedó. Poné las balizas y quedate en el lugar hasta que llegue la autoridad. Cuando estén atendidos, seguimos juntos con lo demás.",
+  "hash": "8b427d4a4373b6fc"
+ },
+ {
+  "id": "kb_primeros_pasos",
+  "texto": "Respirá, vamos en orden. Detenete, poné las balizas y fijate si hay heridos: si los hay, nueve once antes que nada. Avisá a la policía. Antes de mover los autos, sacá fotos. Tomá los datos del otro conductor y de su seguro, y el teléfono de algún testigo. No firmes nada ni reconozcas culpa en la calle. Y avisá a tu aseguradora enseguida. Si tocás \"Tuve un siniestro\", te voy guiando paso a paso.",
+  "hash": "992707cb90dc7bae"
+ },
+ {
+  "id": "kb_mover_vehiculos",
+  "texto": "Depende. Si hay heridos, no muevas nada: hay que conservar todo como quedó, salvo que el vehículo sea un peligro para los demás. Si son solo daños materiales, sacá primero las fotos de la posición final desde los cuatro lados, y recién ahí despejá la calle.",
+  "hash": "ab0c6c3a63543fc1"
+ },
+ {
+  "id": "kb_fotos",
+  "texto": "Sacá de más, que después no se puede volver atrás. Una panorámica del lugar, la posición final de los autos antes de moverlos, los daños de cerca y de lejos, la matrícula del otro, su licencia, su libreta y el comprobante del seguro. Y el entorno: carteles, semáforos, frenadas o pozos. Cada foto queda guardada en el legajo con fecha y ubicación.",
+  "hash": "bd98dd648ccd030c"
+ },
+ {
+  "id": "kb_datos_tercero",
+  "texto": "Lo mínimo: nombre, cédula y teléfono del conductor; matrícula, marca y modelo del vehículo; quién es el dueño si no es el que manejaba; y la aseguradora con el número de póliza. Si no te quiere dar los datos, no discutas: sacale foto a la matrícula, llamá al nueve once y esperá a la policía.",
+  "hash": "bb2f478170f8b6a8"
+ },
+ {
+  "id": "kb_testigos",
+  "texto": "Un testigo que no conozcas vale mucho. Pedile nombre y teléfono antes de que se vaya. Y fijate si hay cámaras de comercios o edificios apuntando al cruce: anotá dónde están y pedí cuanto antes que guarden la filmación, porque muchas se borran en pocos días.",
+  "hash": "946c9016affe27d6"
+ },
+ {
+  "id": "kb_policia_denuncia",
+  "texto": "En el momento, llamá al nueve once. Si no vino nadie, hacé la denuncia cuanto antes en la seccional de la zona, y pedí el número de novedad para anotarlo en el legajo. La denuncia en línea no sirve para siniestros de tránsito. El parte policial es uno de los documentos que te va a pedir la aseguradora.",
+  "hash": "293e21c26d834648"
+ },
+ {
+  "id": "kb_no_firmar",
+  "texto": "En el lugar no se firma nada: ni cesiones, ni poderes, ni acuerdos apurados. Tampoco reconozcas culpa: si tenés seguro, no podés comprometer tu responsabilidad sin el consentimiento escrito de tu aseguradora. Desconfiá de quien aparece solo en el lugar o por mensajes ofreciéndote llevar el caso. Verificá siempre la matrícula del profesional, y pedí los honorarios por escrito antes de empezar.",
+  "hash": "5aca178d8562eeb1"
+ },
+ {
+  "id": "kb_balizas",
+  "texto": "Prendé las luces de emergencia y poné las balizas: a cincuenta metros en ruta, a quince en ciudad. Si tenés chaleco reflectivo, ponételo antes de bajar, sobre todo de noche. Y esperá parado fuera de la calzada.",
+  "hash": "e161ceaf5a194c58"
+ },
+ {
+  "id": "kb_deberes",
+  "texto": "Si estás involucrado, la ley te obliga a detenerte y quedarte hasta que llegue la autoridad, a socorrer a los lesionados, a señalizar, a no alterar las evidencias y a denunciar el hecho. Si te fuiste del lugar, no lo dejes pasar: hablá hoy mismo con el abogado.",
+  "hash": "4550008f765f6df7"
+ },
+ {
+  "id": "kb_alcohol",
+  "texto": "En Uruguay rige alcohol cero. Negarte a la espirometría tiene sus propias consecuencias: te retienen la licencia, hay multa, inhabilitación, y la negativa se toma como presunción de culpabilidad. Si hay víctimas, el examen es obligatorio para todos. Y si el otro conductor parece alcoholizado, decíselo a la policía y pedí que quede en el parte.",
+  "hash": "59bd5def37b288a2"
+ },
+ {
+  "id": "kb_documentos",
+  "texto": "Siempre en el vehículo: la licencia de conducir vigente, la libreta de propiedad y el certificado del seguro obligatorio. Además, las balizas y los chalecos reflectivos. Si cargás tu vehículo y tu seguro en la app, en un siniestro ya quedan anotados en el legajo.",
+  "hash": "b8e406d54dde63bd"
+ },
+ {
+  "id": "kb_soa_que_es",
+  "texto": "El seguro obligatorio, el SOA, cubre los daños a las personas: lesiones o muerte de terceros. No cubre chapa ni daños materiales. Tiene un tope de doscientas cincuenta mil unidades indexadas por vehículo y por accidente. Y cobrar por el SOA no te impide reclamar más por la vía civil si el daño fue mayor.",
+  "hash": "41b58b3c87000e09"
+ },
+ {
+  "id": "kb_soa_excluidos",
+  "texto": "El SOA es para terceros. No cobran por el seguro del propio vehículo ni el dueño, ni el que contrató el seguro, ni el conductor, ni sus familiares cercanos. Si manejabas vos y te lesionaste, tu reclamo va contra el seguro del otro vehículo, si fue el responsable. El detalle lo ve el abogado.",
+  "hash": "caa77258ca5a02b0"
+ },
+ {
+  "id": "kb_soa_reclamo",
+  "texto": "Si te lesionaste como tercero, reclamás directo a la aseguradora del vehículo que causó el daño. Te van a pedir el parte policial, los certificados médicos y una declaración jurada. Desde que reciben eso, tienen treinta días hábiles para responder. Si rechazan o no contestan, queda la vía judicial. Tenés dos años desde el siniestro: no lo dejes para el final.",
+  "hash": "1fb54e4ede26ac24"
+ },
+ {
+  "id": "kb_sin_seguro_fuga",
+  "texto": "Si hay lesionados, no quedan sin cobertura. Cuando el vehículo no se identifica, no tiene seguro o era robado, existe una cobertura especial: la UNASEV asigna una aseguradora y a esa se le reclama. Para los daños materiales no hay cobertura especial. Mientras tanto: denuncia policial, fotos, testigos, y anotá cualquier dato del vehículo que recuerdes.",
+  "hash": "a0e6f105088ef421"
+ },
+ {
+  "id": "kb_aviso_seguro",
+  "texto": "Avisá a tu aseguradora enseguida y formalizá la denuncia dentro de los cinco días corridos, salvo que tu póliza te dé más plazo. Después tenés quince días para entregar la documentación. Si no denunciás a tiempo, podés perder la indemnización. Y no repares nada hasta que lo inspeccionen. Los teléfonos de siniestros los tenés en el directorio.",
+  "hash": "ca7ef13fa69778d6"
+ },
+ {
+  "id": "kb_respuesta_aseguradora",
+  "texto": "Tu propia aseguradora tiene treinta días corridos para aceptar o rechazar. Si no dice nada, se tiene por aceptado. Y una vez aceptado, paga dentro de sesenta días. Si te rechazan, pedilo por escrito y con el motivo, porque desde ahí corren dos años para reclamarle.",
+  "hash": "68f41e429bbeff5a"
+ },
+ {
+  "id": "kb_reparar",
+  "texto": "Todavía no. Si vas a reclamar a un seguro, no cambies nada de lo dañado hasta que lo inspeccionen: el auto es tu mejor prueba. Antes de reparar, sacá fotos completas y pedí dos o tres presupuestos por escrito. Y si te discuten los daños, un acta del escribano deja fijado cómo estaba el vehículo antes de tocarlo.",
+  "hash": "c4738f75d5268652"
+ },
+ {
+  "id": "kb_multa_sin_soa",
+  "texto": "Circular sin seguro obligatorio tiene multa, y te pueden secuestrar el vehículo. Y si causás un siniestro sin seguro, los daños que provoques los respondés vos, con tu patrimonio.",
+  "hash": "66881470396ec2cb"
+ },
+ {
+  "id": "kb_plazos",
+  "texto": "Son varios, y se cuentan distinto. A tu aseguradora, aviso inmediato y denuncia en cinco días. El reclamo por el SOA, por lesiones, dos años desde el siniestro. El reclamo civil contra el responsable, cuatro años. Y contra tu propia aseguradora, dos años desde que aceptó o rechazó. En cada legajo te muestro las fechas calculadas, pero el encuadre exacto lo confirma el abogado.",
+  "hash": "596f40bb7e957807"
+ },
+ {
+  "id": "kb_danos_materiales",
+  "texto": "El seguro obligatorio no cubre los daños del auto. Las vías son tres: reclamarle al responsable, que tiene la obligación de reparar el daño, con un plazo de cuatro años; su seguro de responsabilidad civil, si lo tiene; o tu propio seguro, si tu cobertura incluye daños propios. Cuál conviene depende de las coberturas y de las pruebas: es la primera consulta para el abogado.",
+  "hash": "dddf15cafb96a95d"
+ },
+ {
+  "id": "kb_culpa",
+  "texto": "Eso no lo puedo decidir yo, ni conviene discutirlo en la calle. La responsabilidad se define con pruebas: la posición de los vehículos, los puntos de impacto, la señalización, los testigos y el parte policial. Lo que sí podés hacer ahora es juntar todo eso. Con el legajo completo, el abogado te dice cómo se ve tu caso.",
+  "hash": "1a99a60f6d89a5dd"
+ },
+ {
+  "id": "kb_monto",
+  "texto": "No te voy a tirar un número, porque sería inventarlo. El monto depende de las lesiones, los gastos médicos, los días sin trabajar, los daños y las pruebas. Lo que sí es fijo es el tope del SOA, y que cobrarlo no te impide reclamar la diferencia. Guardá todos los comprobantes: sin papeles no hay monto.",
+  "hash": "7de2504e45ffa615"
+ },
+ {
+  "id": "kb_oferta",
+  "texto": "Antes de aceptar o firmar un recibo, frená. Un finiquito normalmente cierra el reclamo: después no podés pedir más, aunque la lesión empeore. No hay apuro real: tenés plazos de años, no de horas. Mandale la oferta por escrito al abogado antes de contestar.",
+  "hash": "514a57d26a2c2d2f"
+ },
+ {
+  "id": "kb_atencion_medica",
+  "texto": "Hacete ver hoy, aunque te sientas bien: hay lesiones que aparecen a las horas. Decí que fue un siniestro de tránsito, para que quede en la historia clínica, y guardá certificados, recetas y boletas. Si el dolor es fuerte, hay mareos u hormigueo, andá a la emergencia ya.",
+  "hash": "a5208e6690189b99"
+ },
+ {
+  "id": "kb_penal",
+  "texto": "Un siniestro con lesionados o fallecidos puede tener una investigación penal, además del reclamo económico: lesiones culposas, homicidio culposo u omisión de asistencia. Si te citó la policía o la fiscalía, no declares sin abogado. Es tu derecho, y es el momento de usarlo.",
+  "hash": "4010555cd036ab29"
+ },
+ {
+  "id": "kb_pasajero",
+  "texto": "Como pasajero sos un tercero, así que tus lesiones están cubiertas por el seguro obligatorio del vehículo responsable, con algunas exclusiones. Guardá la matrícula o el número de coche, el boleto o la captura del viaje, la hora y el lugar, y hacete ver por un médico el mismo día. El abogado te dice contra quién conviene reclamar.",
+  "hash": "21357cd2adb5f243"
+ },
+ {
+  "id": "kb_peaton_ciclista",
+  "texto": "Si te atropellaron, sos un tercero cubierto por el seguro obligatorio del vehículo: pedí la matrícula y el seguro, que quede el parte policial, y hacete ver el mismo día. Si atropellaste a alguien: nueve once de inmediato, no muevas a la persona ni el vehículo, quedate en el lugar, y hablá con el abogado antes de declarar.",
+  "hash": "41a0dad753115be5"
+ },
+ {
+  "id": "kb_moto",
+  "texto": "En moto, lo principal suelen ser las lesiones. No te saques el casco si te duele el cuello o la cabeza: esperá a la emergencia. Sacale fotos al casco, la ropa y la moto como quedaron, y guardalos sin reparar. Si chocaste con otro vehículo, tus lesiones se reclaman al seguro obligatorio de ese vehículo. Y si estabas trabajando, avisá también a tu empleador.",
+  "hash": "b0a9260f0e29ccf8"
+ },
+ {
+  "id": "kb_estacionado",
+  "texto": "No lo muevas todavía: sacá fotos de los daños y de cómo quedó el auto. Buscá restos de pintura o plásticos del otro vehículo. Preguntá a vecinos y comercios por testigos y cámaras, y pedí que guarden la filmación. Después, denuncia en la seccional y aviso a tu aseguradora dentro de los cinco días.",
+  "hash": "d4cba784ee970427"
+ },
+ {
+  "id": "kb_animal",
+  "texto": "Señalizá bien, porque un animal en la ruta es un peligro para el que viene atrás. Llamá al nueve once para que quede constancia. Sacá fotos del animal, de la marca o caravana si tiene, de alambrados o porteras abiertas cerca, y anotá el kilómetro. Puede haber un responsable, pero hay que identificarlo: por eso la marca y el parte son la clave.",
+  "hash": "6c3c919f251eb8cd"
+ },
+ {
+  "id": "kb_pozo_obra",
+  "texto": "Cuando no hay otro vehículo, la prueba del estado del lugar es todo. Sacá fotos del pozo o del obstáculo con algo que dé escala, y de la falta de señalización. Anotá la ubicación exacta y buscá vecinos que sepan desde cuándo está así. Como un pozo se tapa en días, un acta del escribano hecha enseguida deja probado cómo estaba.",
+  "hash": "cfde015ce68616cc"
+ },
+ {
+  "id": "kb_cadena",
+  "texto": "Con tres o más vehículos, lo importante es reconstruir el orden de los impactos. Sacá fotos de todos los vehículos en su posición y tomá los datos y el seguro de cada conductor, no solo del que te tocó. Anotá cuántos golpes sentiste y en qué orden. Y no firmes nada con ninguna aseguradora hasta hablar con el abogado.",
+  "hash": "cdd9df12e1813ae9"
+ },
+ {
+  "id": "kb_abogado_cuando",
+  "texto": "Conviene hablar con el abogado si hay lesionados, si te citó la policía o la fiscalía, si el otro no tiene seguro o discute la responsabilidad, si la aseguradora rechazó o te hizo una oferta, o si te piden firmar algo. Desde el legajo le podés enviar el resumen del caso con un toque.",
+  "hash": "3f3ac8273468f9a6"
+ },
+ {
+  "id": "kb_honorarios",
+  "texto": "Los honorarios se acuerdan por escrito, y antes de empezar. Si es a resultado, que el acuerdo diga el porcentaje y qué gastos van aparte. Y para verificar que alguien es abogado o escribano habilitado, está la consulta de profesionales del Poder Judicial.",
+  "hash": "d7c2e4d92ac2b738"
+ },
+ {
+  "id": "kb_escribano_acta",
+  "texto": "Un acta notarial es un documento público donde el escribano deja registrado lo que él mismo presencia o comprueba, y da fe de la fecha. Sirve cuando la prueba se puede perder o discutir: el estado del vehículo antes de repararlo, un pozo o una obra sin señalizar, mensajes de WhatsApp, o las fotos del legajo. Desde el legajo le podés pedir presupuesto al escribano.",
+  "hash": "856c082c701fc7b2"
+ },
+ {
+  "id": "kb_escribano_otros",
+  "texto": "Además de las actas, el escribano interviene en la certificación de firmas de un acuerdo, en cartas poder si otra persona va a hacer trámites por vos, y en los títulos del vehículo cuando hay destrucción total o una compraventa. Qué corresponde en tu caso lo conversás con él.",
+  "hash": "09de09fb68cc084c"
+ },
+ {
+  "id": "kb_sello_integridad",
+  "texto": "Cada foto que cargás recibe una huella digital: un código que cambia por completo si al archivo le tocan un solo píxel. Eso prueba que los archivos no cambiaron desde que los cargaste. No prueba quién sacó la foto, ni la fecha frente a terceros. Para darle fecha cierta, el camino es un acta del escribano sobre esas huellas.",
+  "hash": "6c09f8fe1d019910"
+ },
+ {
+  "id": "kb_privacidad",
+  "texto": "Tus legajos, las fotos y tus vehículos se guardan en este dispositivo: no se suben a ningún servidor. Solo salen de tu teléfono cuando vos los enviás al abogado o al escribano. Y podés borrar todo cuando quieras desde el menú Más.",
+  "hash": "6b4670c7ca8d850d"
+ },
+ {
+  "id": "kb_que_es",
+  "texto": "Soy Vera, la asistente de MV Tránsito. Soy un programa, no una persona. Te ayudo a saber qué hacer en el momento de un siniestro, a armar un legajo con fotos, datos y plazos, y a llegar al abogado y al escribano con el caso ordenado. Te doy orientación general: las decisiones de tu caso las tomás con el profesional.",
+  "hash": "0324dd178472eeb7"
+ },
+ {
+  "id": "kb_directorio",
+  "texto": "En el directorio tenés los teléfonos de emergencia y los de siniestros y auxilio de las aseguradoras, con un toque para llamar. Si alguno cambió, el que manda es el que figura en tu póliza.",
+  "hash": "81788d8695951c25"
+ },
+ {
+  "id": "paso_heridos",
+  "texto": "Antes que nada: ¿hay alguien herido? Vos, tus acompañantes o cualquier otra persona.",
+  "hash": "165f864609473e75"
+ },
+ {
+  "id": "paso_seguridad",
+  "texto": "Ahora asegurá el lugar. Prendé las luces de emergencia y poné las balizas: a cincuenta metros en ruta, a quince en ciudad. Y esperá fuera de la calzada.",
+  "hash": "d4dfaa7c10945df2"
+ },
+ {
+  "id": "paso_tipo",
+  "texto": "Contame qué tipo de siniestro fue. Con eso te pido solo lo que hace falta.",
+  "hash": "731746f763f0db9e"
+ },
+ {
+  "id": "paso_lugar",
+  "texto": "Anoto el lugar y la hora. Puedo tomar tu ubicación ahora, y vos agregás la calle y la esquina.",
+  "hash": "42f24ec0b80fbbc8"
+ },
+ {
+  "id": "paso_fotos",
+  "texto": "Ahora las fotos, antes de mover nada. Te marco cuáles sacar. Cada una queda guardada con fecha, ubicación y sello de integridad.",
+  "hash": "ac0f21dfa3994936"
+ },
+ {
+  "id": "paso_tercero",
+  "texto": "Tomá los datos del otro conductor y de su seguro. Si no te los quiere dar, sacale foto a la matrícula y esperá a la policía.",
+  "hash": "4a30456bad25f70c"
+ },
+ {
+  "id": "paso_testigos",
+  "texto": "¿Alguien vio lo que pasó? Pedile nombre y teléfono antes de que se vaya. Y fijate si hay cámaras cerca.",
+  "hash": "e2a79b2ffeec374b"
+ },
+ {
+  "id": "paso_policia",
+  "texto": "¿Intervino la policía? Si vino, anotá la seccional y el número de novedad. Si no vino, hay que hacer la denuncia en la seccional cuanto antes.",
+  "hash": "bd2f5c11d41214bb"
+ },
+ {
+  "id": "paso_relato",
+  "texto": "Contá qué pasó, con tus palabras: de dónde venías, qué viste, cómo fue el golpe. Solo los hechos, sin opinar sobre la culpa.",
+  "hash": "39c0c363063b3ec9"
+ },
+ {
+  "id": "paso_cuidado",
+  "texto": "Antes de irte, dos cosas. No firmes nada ni reconozcas culpa en la calle. Y avisá a tu aseguradora hoy mismo: tenés cinco días corridos para la denuncia formal.",
+  "hash": "4872e45ff5835643"
+ },
+ {
+  "id": "paso_cierre",
+  "texto": "Listo. Tu legajo quedó armado con todo lo que juntamos. Ahora podés sellarlo, enviárselo al abogado o pedirle un acta al escribano.",
+  "hash": "238f1faff3fa9bcf"
+ },
+ {
+  "id": "paso_heridos_si",
+  "texto": "Llamá al nueve once ahora. No muevas a los heridos ni los vehículos. Yo te espero: cuando estén atendidos, seguimos.",
+  "hash": "aca01267b4c3d0a8"
+ },
+ {
+  "id": "paso_heridos_no",
+  "texto": "Mejor así. Igual, si más tarde aparece algún dolor, hacete ver hoy: hay lesiones que se notan a las horas.",
+  "hash": "dd624a1061956c11"
+ },
+ {
+  "id": "paso_fotos_listas",
+  "texto": "Muy bien. Con esas fotos, el caso ya tiene de dónde agarrarse.",
+  "hash": "26c5c60a7d14846d"
+ },
+ {
+  "id": "paso_policia_no",
+  "texto": "Entonces anotá esto: hacé la denuncia en la seccional de la zona cuanto antes, y después cargá acá el número de novedad.",
+  "hash": "2fb88c95d8c7db84"
+ },
+ {
+  "id": "frase_saludo",
+  "texto": "Hola, soy Vera. Contame qué pasó, o preguntame lo que necesites sobre siniestros, seguros y plazos. Si acabás de chocar, tocá \"Tuve un siniestro\" y te voy guiando.",
+  "hash": "5e866f2496f25e48"
+ },
+ {
+  "id": "frase_gracias",
+  "texto": "De nada. Acá estoy para lo que necesites.",
+  "hash": "f6437834188a4bca"
+ },
+ {
+  "id": "frase_no_se",
+  "texto": "Eso no lo tengo confirmado en una fuente oficial, y prefiero no inventarte una respuesta. Te sugiero consultarlo con el abogado: desde acá le podés escribir con el caso ya armado.",
+  "hash": "55fb6a7740cb12d0"
+ },
+ {
+  "id": "frase_anotado",
+  "texto": "Listo, lo anoté en el legajo.",
+  "hash": "d7c719686f3444ce"
+ },
+ {
+  "id": "frase_escucho",
+  "texto": "Te escucho.",
+  "hash": "9d8ee4599dadd4e6"
+ },
+ {
+  "id": "video_portada",
+  "texto": "Un choque te agarra de sorpresa. MV Tránsito te acompaña desde el primer minuto: qué hacer, qué fotos sacar y a quién llamar.",
+  "soloVideo": true,
+  "hash": "8a2e64db106ff822"
+ },
+ {
+  "id": "video_vehiculo",
+  "texto": "Entrás con tu cuenta de Gmail y cargás una sola vez tu auto y tu seguro: marca, modelo, año, matrícula y póliza. Quedan listos para cuando los necesites.",
+  "soloVideo": true,
+  "hash": "c58035042a4b0026"
+ },
+ {
+  "id": "video_guia",
+  "texto": "Si te chocan, tocás un botón y Vera te guía paso a paso, con voz: primero la seguridad de las personas, después las fotos y los datos del otro conductor.",
+  "soloVideo": true,
+  "hash": "58126ae11292c32b"
+ },
+ {
+  "id": "video_evidencia",
+  "texto": "Cada foto queda guardada con fecha, ubicación y una huella digital. Así armás un legajo que demuestra que nada se modificó.",
+  "soloVideo": true,
+  "hash": "eec28cfa428f9fdd"
+ },
+ {
+  "id": "video_vera",
+  "texto": "¿Tenés dudas? Preguntale a Vera, por texto o hablando. Te responde con la normativa uruguaya y te muestra la fuente.",
+  "soloVideo": true,
+  "hash": "636d63d1deb4d402"
+ },
+ {
+  "id": "video_plazos",
+  "texto": "En cada legajo ves tus plazos con la fecha límite, para que no se te venza ninguno.",
+  "soloVideo": true,
+  "hash": "3bc8d3854d5de5d0"
+ },
+ {
+  "id": "video_profesionales",
+  "texto": "Y cuando hace falta, con un toque le mandás el legajo completo al abogado, el doctor Mateo Pacheco, o al escribano Maximiliano Piñero, para un acta con fecha cierta.",
+  "soloVideo": true,
+  "hash": "818afbdd8481794e"
+ },
+ {
+  "id": "video_casos",
+  "texto": "Once tipos de caso resueltos de punta a punta: choque, moto, peatón, fuga, animal suelto y más. Cada uno con su legajo de ejemplo.",
+  "soloVideo": true,
+  "hash": "5594763a39dad106"
+ },
+ {
+  "id": "video_cierre",
+  "texto": "MV Tránsito: tu siniestro, bien documentado desde el primer minuto. Probá la demo, es gratis.",
+  "soloVideo": true,
+  "hash": "d0c384baaec45334"
+ }
+]

@@ -1,0 +1,7 @@
+{
+  "appId": "uy.mv.transito",
+  "appName": "MV Tránsito",
+  "webDir": "web/app",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

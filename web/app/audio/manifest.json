@@ -1,0 +1,250 @@
+{
+ "frase_anotado": {
+  "hash": "d7c719686f3444ce",
+  "seg": 1.72
+ },
+ "frase_escucho": {
+  "hash": "9d8ee4599dadd4e6",
+  "seg": 0.71
+ },
+ "frase_gracias": {
+  "hash": "f6437834188a4bca",
+  "seg": 2.64
+ },
+ "frase_no_se": {
+  "hash": "55fb6a7740cb12d0",
+  "seg": 8.97
+ },
+ "frase_saludo": {
+  "hash": "5e866f2496f25e48",
+  "seg": 9.06
+ },
+ "kb_abogado_cuando": {
+  "hash": "3f3ac8273468f9a6",
+  "seg": 14.2
+ },
+ "kb_alcohol": {
+  "hash": "59bd5def37b288a2",
+  "seg": 18.42
+ },
+ "kb_animal": {
+  "hash": "6c3c919f251eb8cd",
+  "seg": 17.43
+ },
+ "kb_atencion_medica": {
+  "hash": "a5208e6690189b99",
+  "seg": 14.4
+ },
+ "kb_aviso_seguro": {
+  "hash": "ca7ef13fa69778d6",
+  "seg": 17.87
+ },
+ "kb_balizas": {
+  "hash": "e161ceaf5a194c58",
+  "seg": 11.09
+ },
+ "kb_cadena": {
+  "hash": "cdd9df12e1813ae9",
+  "seg": 16.34
+ },
+ "kb_culpa": {
+  "hash": "1a99a60f6d89a5dd",
+  "seg": 16.6
+ },
+ "kb_danos_materiales": {
+  "hash": "dddf15cafb96a95d",
+  "seg": 18.52
+ },
+ "kb_datos_tercero": {
+  "hash": "bb2f478170f8b6a8",
+  "seg": 14.7
+ },
+ "kb_deberes": {
+  "hash": "4550008f765f6df7",
+  "seg": 13.11
+ },
+ "kb_directorio": {
+  "hash": "81788d8695951c25",
+  "seg": 9.46
+ },
+ "kb_documentos": {
+  "hash": "b8e406d54dde63bd",
+  "seg": 13.38
+ },
+ "kb_emergencia_heridos": {
+  "hash": "8b427d4a4373b6fc",
+  "seg": 14.81
+ },
+ "kb_escribano_acta": {
+  "hash": "856c082c701fc7b2",
+  "seg": 18.05
+ },
+ "kb_escribano_otros": {
+  "hash": "09de09fb68cc084c",
+  "seg": 13.23
+ },
+ "kb_estacionado": {
+  "hash": "d4cba784ee970427",
+  "seg": 15.72
+ },
+ "kb_fotos": {
+  "hash": "bd98dd648ccd030c",
+  "seg": 18.61
+ },
+ "kb_honorarios": {
+  "hash": "d7c2e4d92ac2b738",
+  "seg": 13.22
+ },
+ "kb_monto": {
+  "hash": "7de2504e45ffa615",
+  "seg": 16.32
+ },
+ "kb_moto": {
+  "hash": "b0a9260f0e29ccf8",
+  "seg": 18.65
+ },
+ "kb_mover_vehiculos": {
+  "hash": "ab0c6c3a63543fc1",
+  "seg": 13.17
+ },
+ "kb_multa_sin_soa": {
+  "hash": "66881470396ec2cb",
+  "seg": 8.93
+ },
+ "kb_no_firmar": {
+  "hash": "5aca178d8562eeb1",
+  "seg": 20.74
+ },
+ "kb_oferta": {
+  "hash": "514a57d26a2c2d2f",
+  "seg": 14.01
+ },
+ "kb_pasajero": {
+  "hash": "21357cd2adb5f243",
+  "seg": 16.76
+ },
+ "kb_peaton_ciclista": {
+  "hash": "41a0dad753115be5",
+  "seg": 15.83
+ },
+ "kb_penal": {
+  "hash": "4010555cd036ab29",
+  "seg": 14.24
+ },
+ "kb_plazos": {
+  "hash": "596f40bb7e957807",
+  "seg": 20.9
+ },
+ "kb_policia_denuncia": {
+  "hash": "293e21c26d834648",
+  "seg": 15.01
+ },
+ "kb_pozo_obra": {
+  "hash": "cfde015ce68616cc",
+  "seg": 16.55
+ },
+ "kb_primeros_pasos": {
+  "hash": "992707cb90dc7bae",
+  "seg": 22.87
+ },
+ "kb_privacidad": {
+  "hash": "6b4670c7ca8d850d",
+  "seg": 11.42
+ },
+ "kb_que_es": {
+  "hash": "0324dd178472eeb7",
+  "seg": 17.24
+ },
+ "kb_reparar": {
+  "hash": "c4738f75d5268652",
+  "seg": 16.12
+ },
+ "kb_respuesta_aseguradora": {
+  "hash": "68f41e429bbeff5a",
+  "seg": 14.15
+ },
+ "kb_sello_integridad": {
+  "hash": "6c09f8fe1d019910",
+  "seg": 16.75
+ },
+ "kb_sin_seguro_fuga": {
+  "hash": "a0e6f105088ef421",
+  "seg": 19.7
+ },
+ "kb_soa_excluidos": {
+  "hash": "caa77258ca5a02b0",
+  "seg": 15.65
+ },
+ "kb_soa_que_es": {
+  "hash": "41b58b3c87000e09",
+  "seg": 15.9
+ },
+ "kb_soa_reclamo": {
+  "hash": "1fb54e4ede26ac24",
+  "seg": 18.83
+ },
+ "kb_testigos": {
+  "hash": "946c9016affe27d6",
+  "seg": 13.23
+ },
+ "paso_cierre": {
+  "hash": "238f1faff3fa9bcf",
+  "seg": 6.91
+ },
+ "paso_cuidado": {
+  "hash": "4872e45ff5835643",
+  "seg": 9.09
+ },
+ "paso_fotos": {
+  "hash": "ac0f21dfa3994936",
+  "seg": 7.15
+ },
+ "paso_fotos_listas": {
+  "hash": "26c5c60a7d14846d",
+  "seg": 3.67
+ },
+ "paso_heridos": {
+  "hash": "165f864609473e75",
+  "seg": 4.48
+ },
+ "paso_heridos_no": {
+  "hash": "dd624a1061956c11",
+  "seg": 6.07
+ },
+ "paso_heridos_si": {
+  "hash": "aca01267b4c3d0a8",
+  "seg": 6.44
+ },
+ "paso_lugar": {
+  "hash": "42f24ec0b80fbbc8",
+  "seg": 4.96
+ },
+ "paso_policia": {
+  "hash": "bd2f5c11d41214bb",
+  "seg": 7.66
+ },
+ "paso_policia_no": {
+  "hash": "2fb88c95d8c7db84",
+  "seg": 5.9
+ },
+ "paso_relato": {
+  "hash": "39c0c363063b3ec9",
+  "seg": 6.84
+ },
+ "paso_seguridad": {
+  "hash": "d4dfaa7c10945df2",
+  "seg": 8.12
+ },
+ "paso_tercero": {
+  "hash": "4a30456bad25f70c",
+  "seg": 6.32
+ },
+ "paso_testigos": {
+  "hash": "e2a79b2ffeec374b",
+  "seg": 5.67
+ },
+ "paso_tipo": {
+  "hash": "731746f763f0db9e",
+  "seg": 4.08
+ }
+}

@@ -1,0 +1,211 @@
+// El legajo: todo lo que se junta sobre un siniestro. Funciones puras: cada una devuelve un legajo
+// NUEVO y nunca modifica el que recibe, así la bitácora no se puede "corregir" por accidente.
+
+import { ESTADO_POR_ID, TIPO_POR_ID, CATEGORIA_POR_ID } from './tipos.js';
+import { fechaLarga } from './texto.js';
+
+let contador = 0;
+export function nuevoId(prefijo = 'x') {
+  contador += 1;
+  const azar = Math.random().toString(36).slice(2, 8);
+  return `${prefijo}_${Date.now().toString(36)}${contador.toString(36)}${azar}`;
+}
+
+/** MVT-2026-0007: año del hecho + correlativo del dispositivo. */
+export function numeroLegajo(anio, correlativo) {
+  return `MVT-${anio}-${String(correlativo).padStart(4, '0')}`;
+}
+
+export function crearLegajo({ tipo = 'choque', titular = {}, vehiculo = null, correlativo = 1, ahora = new Date(), demo = false } = {}) {
+  if (!TIPO_POR_ID[tipo]) throw new Error(`Tipo de siniestro desconocido: ${tipo}`);
+  const ts = ahora.toISOString();
+  return {
+    id: nuevoId('leg'),
+    numero: numeroLegajo(ahora.getFullYear(), correlativo),
+    creado: ts,
+    actualizado: ts,
+    estado: 'en_calle',
+    tipo,
+    titular: { nombre: titular.nombre ?? '', email: titular.email ?? '', telefono: titular.telefono ?? '', ci: titular.ci ?? '' },
+    vehiculo: vehiculo ? { ...vehiculo } : null,
+    hecho: {
+      fecha: ts,
+      lugar: { texto: '', lat: null, lng: null, precision: null },
+      relato: '',
+      lesionados: null,
+      lesionadosDetalle: '',
+      policia: { intervino: null, seccional: '', novedad: '' },
+      avisoAseguradora: { hecho: false, fecha: null, numero: '' },
+    },
+    terceros: [],
+    testigos: [],
+    evidencias: [],
+    pasos: {},
+    chat: [],
+    notasExperto: [],
+    derivaciones: [],
+    sello: null,
+    bitacora: [{ ts, actor: 'sistema', accion: 'Legajo creado', detalle: TIPO_POR_ID[tipo].nombre }],
+    demo,
+  };
+}
+
+/** Agrega un renglón a la bitácora. `actor`: cliente | vera | experto | sistema. */
+export function anotar(legajo, actor, accion, detalle = '', ahora = new Date()) {
+  const ts = ahora.toISOString();
+  return { ...legajo, actualizado: ts, bitacora: [...legajo.bitacora, { ts, actor, accion, detalle }] };
+}
+
+export function actualizarHecho(legajo, cambios, ahora = new Date()) {
+  return { ...legajo, actualizado: ahora.toISOString(), hecho: { ...legajo.hecho, ...cambios } };
+}
+
+export function cambiarEstado(legajo, estado, actor = 'sistema', ahora = new Date()) {
+  if (!ESTADO_POR_ID[estado]) throw new Error(`Estado desconocido: ${estado}`);
+  if (legajo.estado === estado) return legajo;
+  return anotar({ ...legajo, estado }, actor, 'Cambio de estado', `${ESTADO_POR_ID[legajo.estado]?.nombre ?? legajo.estado} → ${ESTADO_POR_ID[estado].nombre}`, ahora);
+}
+
+export function agregarTercero(legajo, tercero, ahora = new Date()) {
+  const t = { id: nuevoId('ter'), rol: 'Conductor del otro vehículo', ...tercero };
+  return anotar({ ...legajo, terceros: [...legajo.terceros, t] }, 'cliente', 'Datos de un tercero', [t.nombre, t.matricula].filter(Boolean).join(' · '), ahora);
+}
+
+export function actualizarTercero(legajo, id, cambios, ahora = new Date()) {
+  return { ...legajo, actualizado: ahora.toISOString(), terceros: legajo.terceros.map((t) => (t.id === id ? { ...t, ...cambios } : t)) };
+}
+
+export function quitarTercero(legajo, id, ahora = new Date()) {
+  const t = legajo.terceros.find((x) => x.id === id);
+  if (!t) return legajo;
+  // Quitar también es un hecho del legajo: la bitácora tiene que contar todo lo que pasó.
+  return anotar({ ...legajo, terceros: legajo.terceros.filter((x) => x.id !== id) }, 'cliente', 'Tercero quitado', [t.nombre, t.matricula].filter(Boolean).join(' · '), ahora);
+}
+
+export function agregarTestigo(legajo, testigo, ahora = new Date()) {
+  const t = { id: nuevoId('tes'), ...testigo };
+  return anotar({ ...legajo, testigos: [...legajo.testigos, t] }, 'cliente', 'Testigo agregado', t.nombre ?? '', ahora);
+}
+
+export function quitarTestigo(legajo, id, ahora = new Date()) {
+  const t = legajo.testigos.find((x) => x.id === id);
+  if (!t) return legajo;
+  return anotar({ ...legajo, testigos: legajo.testigos.filter((x) => x.id !== id) }, 'cliente', 'Testigo quitado', t.nombre ?? '', ahora);
+}
+
+export function agregarEvidencia(legajo, evidencia, ahora = new Date()) {
+  if (!CATEGORIA_POR_ID[evidencia.categoria]) throw new Error(`Categoría de evidencia desconocida: ${evidencia.categoria}`);
+  const e = { id: nuevoId('ev'), capturada: ahora.toISOString(), ...evidencia };
+  // Evidencia nueva = el sello anterior ya no cubre todo: se borra para que se vuelva a sellar.
+  return anotar({ ...legajo, evidencias: [...legajo.evidencias, e], sello: null }, 'cliente', 'Evidencia agregada',
+    `${CATEGORIA_POR_ID[e.categoria].nombre}${e.sha256 ? ` · ${e.sha256.slice(0, 12)}…` : ''}`, ahora);
+}
+
+export function quitarEvidencia(legajo, id, ahora = new Date()) {
+  const e = legajo.evidencias.find((x) => x.id === id);
+  if (!e) return legajo;
+  return anotar({ ...legajo, evidencias: legajo.evidencias.filter((x) => x.id !== id), sello: null }, 'cliente', 'Evidencia quitada',
+    CATEGORIA_POR_ID[e.categoria]?.nombre ?? e.categoria, ahora);
+}
+
+export function marcarPaso(legajo, pasoId, hecho = true, ahora = new Date()) {
+  return { ...legajo, actualizado: ahora.toISOString(), pasos: { ...legajo.pasos, [pasoId]: hecho } };
+}
+
+export function agregarMensaje(legajo, de, texto, extra = {}, ahora = new Date()) {
+  return { ...legajo, actualizado: ahora.toISOString(), chat: [...legajo.chat, { ts: ahora.toISOString(), de, texto, ...extra }] };
+}
+
+export function agregarNotaExperto(legajo, autor, texto, ahora = new Date()) {
+  const nota = { ts: ahora.toISOString(), autor, texto };
+  return anotar({ ...legajo, notasExperto: [...legajo.notasExperto, nota] }, 'experto', 'Nota del profesional', autor, ahora);
+}
+
+export function registrarDerivacion(legajo, a, canal, ahora = new Date()) {
+  const quien = a === 'escribano' ? 'escribano' : 'abogado';
+  const con = { ...legajo, derivaciones: [...legajo.derivaciones, { ts: ahora.toISOString(), a: quien, canal }] };
+  return anotar(con, 'cliente', `Enviado al ${quien}`, canal, ahora);
+}
+
+// Qué tiene que tener un legajo para que un profesional pueda trabajar sin volver a preguntar.
+const REQUISITOS = [
+  { id: 'fecha', nombre: 'Fecha y hora del hecho', ok: (l) => Boolean(l.hecho.fecha) },
+  { id: 'lugar', nombre: 'Lugar', ok: (l) => Boolean(l.hecho.lugar.texto || l.hecho.lugar.lat != null) },
+  { id: 'relato', nombre: 'Relato de lo que pasó', ok: (l) => (l.hecho.relato ?? '').trim().length >= 20 },
+  { id: 'lesionados', nombre: 'Si hubo lesionados', ok: (l) => l.hecho.lesionados !== null },
+  { id: 'vehiculo', nombre: 'Tu vehículo y tu seguro', ok: (l) => Boolean(l.vehiculo?.matricula), aplica: (l) => l.tipo !== 'pasajero' },
+  { id: 'tercero', nombre: 'Datos del otro vehículo o persona', ok: (l) => l.terceros.some((t) => t.matricula || t.nombre),
+    aplica: (l) => !['objeto', 'animal', 'estacionado', 'fuga'].includes(l.tipo) },
+  { id: 'seguro_tercero', nombre: 'Seguro del otro', ok: (l) => l.terceros.some((t) => t.aseguradora),
+    aplica: (l) => !['objeto', 'animal', 'estacionado', 'fuga', 'sin_seguro', 'peaton', 'ciclista'].includes(l.tipo) },
+  { id: 'fotos', nombre: 'Al menos 4 fotos', ok: (l) => l.evidencias.length >= 4 },
+  { id: 'policia', nombre: 'Si intervino la policía', ok: (l) => l.hecho.policia.intervino !== null },
+];
+
+export function completitud(legajo) {
+  const aplican = REQUISITOS.filter((r) => !r.aplica || r.aplica(legajo));
+  const items = aplican.map((r) => ({ id: r.id, nombre: r.nombre, ok: Boolean(r.ok(legajo)) }));
+  const hechos = items.filter((i) => i.ok).length;
+  return { items, hechos, total: items.length, porcentaje: Math.round((hechos / items.length) * 100), faltan: items.filter((i) => !i.ok) };
+}
+
+/** Resumen en texto plano para mandar por WhatsApp o mail. Sin datos que no estén cargados. */
+export function resumenTexto(legajo, { para = 'abogado' } = {}) {
+  const t = TIPO_POR_ID[legajo.tipo];
+  const h = legajo.hecho;
+  const L = [];
+  L.push(`*MV Tránsito · Legajo ${legajo.numero}*`);
+  L.push(`${t.nombre} · ${fechaLarga(h.fecha, { hora: true })}`);
+  if (h.lugar.texto) L.push(`Lugar: ${h.lugar.texto}`);
+  if (h.lugar.lat != null) L.push(`Mapa: https://maps.google.com/?q=${h.lugar.lat},${h.lugar.lng}`);
+  L.push('');
+  L.push(`Titular: ${legajo.titular.nombre || 'sin nombre'}${legajo.titular.telefono ? ` · ${legajo.titular.telefono}` : ''}`);
+  if (legajo.vehiculo) {
+    const v = legajo.vehiculo;
+    L.push(`Vehículo: ${[v.marca, v.modelo, v.anio].filter(Boolean).join(' ')} · ${v.matricula ?? 's/m'}`);
+    if (v.aseguradora) L.push(`Seguro: ${v.aseguradora}${v.poliza ? ` · póliza ${v.poliza}` : ''}`);
+  }
+  L.push(`Lesionados: ${h.lesionados === null ? 'sin dato' : h.lesionados ? `sí${h.lesionadosDetalle ? ` (${h.lesionadosDetalle})` : ''}` : 'no'}`);
+  L.push(`Policía: ${h.policia.intervino === null ? 'sin dato' : h.policia.intervino ? `sí${h.policia.novedad ? ` · novedad ${h.policia.novedad}` : ''}` : 'no'}`);
+  for (const x of legajo.terceros) {
+    L.push(`${x.rol ?? 'Tercero'}: ${[x.nombre, x.matricula, x.aseguradora && `seguro ${x.aseguradora}`, x.poliza && `póliza ${x.poliza}`, x.telefono].filter(Boolean).join(' · ') || 'sin datos'}`);
+  }
+  if (legajo.testigos.length) L.push(`Testigos: ${legajo.testigos.map((x) => [x.nombre, x.telefono].filter(Boolean).join(' ')).join('; ')}`);
+  L.push(`Evidencia: ${legajo.evidencias.length} archivo(s)${legajo.sello ? ` · sello ${legajo.sello.hash.slice(0, 16)}…` : ''}`);
+  if (h.relato) { L.push(''); L.push(`Relato: ${h.relato}`); }
+  L.push('');
+  L.push(para === 'escribano'
+    ? 'Solicito presupuesto y coordinación para un acta notarial de constatación sobre esta evidencia.'
+    : 'Solicito asesoramiento sobre cómo seguir con este caso.');
+  return L.join('\n');
+}
+
+/** Copia serializable para exportar (sin los binarios, que viajan aparte). */
+export function exportable(legajo) {
+  return { formato: 'mv-transito/legajo', version: 1, exportado: new Date().toISOString(), legajo };
+}
+
+const LISTAS_DEL_LEGAJO = ['terceros', 'testigos', 'evidencias', 'chat', 'notasExperto', 'derivaciones', 'bitacora'];
+const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * Lee un legajo exportado. El archivo viene de afuera (lo manda un cliente, pasa por un mail o un
+ * chat), así que no se confía en él: tiene que tener la forma completa, categorías que la app conoce
+ * y ningún enlace que no sea https.
+ */
+export function importar(objeto) {
+  if (objeto?.formato !== 'mv-transito/legajo' || !objeto.legajo?.id || !objeto.legajo?.numero) {
+    throw new Error('El archivo no es un legajo de MV Tránsito.');
+  }
+  const l = objeto.legajo;
+  if (!TIPO_POR_ID[l.tipo] || !ESTADO_POR_ID[l.estado]) throw new Error('El legajo tiene un tipo o un estado que esta versión no conoce.');
+  const completo = LISTAS_DEL_LEGAJO.every((k) => Array.isArray(l[k]))
+    && esObjeto(l.titular) && esObjeto(l.pasos) && esObjeto(l.hecho)
+    && esObjeto(l.hecho.lugar) && esObjeto(l.hecho.policia) && esObjeto(l.hecho.avisoAseguradora);
+  if (!completo) throw new Error('El legajo está incompleto o dañado.');
+  if (l.evidencias.some((e) => !esObjeto(e) || typeof e.id !== 'string' || !CATEGORIA_POR_ID[e.categoria])) {
+    throw new Error('El legajo trae una evidencia que esta versión no conoce.');
+  }
+  const evidencias = l.evidencias.map(({ fuente, ...e }) => (typeof fuente === 'string' && /^https:\/\//.test(fuente) ? { ...e, fuente } : e));
+  return { ...l, evidencias, demo: false, importado: true };
+}

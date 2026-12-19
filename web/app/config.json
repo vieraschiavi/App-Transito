@@ -1,0 +1,6 @@
+{
+  "abogado": { "nombre": "Mateo Pacheco", "titulo": "Abogado", "whatsapp": "", "mail": "", "matricula": "", "horario": "" },
+  "escribano": { "nombre": "Maximiliano Piñero", "titulo": "Escribano", "whatsapp": "", "mail": "", "matricula": "", "horario": "" },
+  "googleClientId": "",
+  "iaActiva": false
+}

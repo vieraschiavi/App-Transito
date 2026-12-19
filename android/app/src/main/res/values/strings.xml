@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MV Tránsito</string>
+    <string name="title_activity_main">MV Tránsito</string>
+    <string name="package_name">uy.mv.transito</string>
+    <string name="custom_url_scheme">uy.mv.transito</string>
+</resources>

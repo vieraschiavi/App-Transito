@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+.vercel/
+.DS_Store
+
+# Herramientas de generación: se rehacen con npm run voz / video / e2e
+scripts/.video_audio/
+scripts/.capturas/
+__pycache__/
+
+# Android: lo que se compila o es de cada máquina (ver también android/.gitignore)
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/

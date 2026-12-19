@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: Compilar también el APK de Android
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Tests y recorrido en Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # Playwright no es dependencia de la app: solo lo usan el E2E y el video.
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  apk:
+    name: APK de Android
+    if: github.event_name == 'workflow_dispatch' && inputs.apk
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: bash scripts/android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mv-transito-apk
+          path: |
+            web/descargas/mv-transito.apk
+            web/descargas/mv-transito.json

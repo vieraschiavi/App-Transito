@@ -1,0 +1,29 @@
+{
+  "name": "mv-transito",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MV Tránsito — asistente legal para siniestros de tránsito en Uruguay (web + Android)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "servir": "node scripts/servir.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "verificar": "npm test && npm run e2e",
+    "voz": "node scripts/exportar_guion_voz.mjs && python3 scripts/generar_voz.py",
+    "video": "node scripts/video.mjs",
+    "android": "bash scripts/android.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
