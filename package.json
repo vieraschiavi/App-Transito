@@ -14,6 +14,7 @@
     "voz:guion": "node scripts/exportar_guion_voz.mjs && node scripts/guion_locucion.mjs",
     "voz:importar": "python3 scripts/importar_locucion.py",
     "video": "node scripts/video.mjs",
+    "tiktok": "node scripts/tiktok.mjs",
     "android": "bash scripts/android.sh",
     "ios": "node scripts/precache.mjs && npx cap sync ios",
     "iconos:ios": "node scripts/iconos_ios.mjs"
