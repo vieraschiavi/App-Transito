@@ -1,6 +1,6 @@
 // Generado por scripts/precache.mjs (npm run precache). No se edita a mano.
 self.MVT_PRECACHE = {
- "version": "544a4d4c8573d1c9",
+ "version": "a94bab81cf546f81",
  "base": [
   "./",
   "audio/manifest.json",

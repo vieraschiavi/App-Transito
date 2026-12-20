@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extraerDatos, aplicarDatosATercero } from '../web/app/core/extraer.js';
 import { EMERGENCIAS, ORGANISMOS, ASEGURADORAS, buscarAseguradora, FECHA_DIRECTORIO } from '../web/app/core/directorio.js';
 import { numeroWhatsApp, enlaceWhatsApp, enlaceMail, enlaceTel, enlaceMapa } from '../web/app/core/enlaces.js';
-import { CONFIG_BASE, combinarConfig, contactoListo } from '../web/app/core/config.js';
+import { CONFIG_BASE, combinarConfig, contactoListo, erroresDeContacto } from '../web/app/core/config.js';
 import { crearLegajo } from '../web/app/core/legajo.js';
 import { sembrarDemo, USUARIO_DEMO } from '../web/app/core/demo.js';
 import { FOTOS, fotosPara, creditosDeFotos } from '../web/app/core/fotos_demo.js';
@@ -89,21 +89,23 @@ test('los enlaces de contacto se arman bien desde un número uruguayo escrito de
   assert.match(enlaceMapa(-34.9, -56.16), /-34\.9,-56\.16/);
 });
 
-test('la configuración trae a los dos profesionales, sin contactos inventados', async () => {
+test('la configuración publicada trae a los dos profesionales con contactos válidos', async () => {
   assert.equal(CONFIG_BASE.abogado.nombre, 'Mateo Pacheco');
   assert.equal(CONFIG_BASE.escribano.nombre, 'Maximiliano Piñero');
+  // El código no trae contactos: los carga el dueño de la app en config.json (estos los dio él).
+  for (const p of [CONFIG_BASE.abogado, CONFIG_BASE.escribano]) assert.equal(p.whatsapp, '');
   const publicada = JSON.parse(await readFile(new URL('../web/app/config.json', import.meta.url), 'utf8'));
   const c = combinarConfig(publicada);
   for (const p of [c.abogado, c.escribano]) {
-    assert.equal(p.whatsapp, '', 'el WhatsApp lo carga el dueño de la app, no viene inventado');
-    assert.equal(p.mail, '');
-    assert.equal(contactoListo(p), false);
+    assert.deepEqual(erroresDeContacto(p), [], `${p.nombre}: el contacto publicado tiene que poder abrirse`);
+    assert.equal(contactoListo(p), true, `${p.nombre}: sin contacto, los botones de derivación quedan apagados`);
+    assert.doesNotMatch(p.whatsapp, /111 ?222|123 ?456|example/, `${p.nombre}: un número de prueba no se publica`);
   }
   assert.equal(c.iaActiva, false);
   const local = combinarConfig(publicada, { abogado: { whatsapp: '099 111 222' } });
+  assert.equal(local.abogado.whatsapp, '099 111 222', 'lo cargado en el equipo gana sobre lo publicado');
   assert.equal(local.abogado.nombre, 'Mateo Pacheco', 'cargar un dato no borra los demás');
-  assert.equal(contactoListo(local.abogado), true);
-  assert.equal(contactoListo(local.escribano), false);
+  assert.equal(local.escribano.whatsapp, publicada.escribano.whatsapp, 'cambiar un profesional no toca al otro');
 });
 
 test('la demo 360° trae un legajo por cada tipo de siniestro, en distintas etapas y coherente', () => {

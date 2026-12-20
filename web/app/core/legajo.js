@@ -188,6 +188,8 @@ export function resumenTexto(legajo, { para = 'abogado' } = {}) {
   const h = legajo.hecho;
   const L = [];
   L.push(`*MV Tránsito · Legajo ${legajo.numero}*`);
+  // Desde la demo el mensaje puede llegarle a un profesional de verdad: que no lo confunda con un caso.
+  if (legajo.demo) L.push('_Legajo de DEMOSTRACIÓN: personas, vehículos y pólizas inventados. No es un caso real._');
   L.push(`${t.nombre} · ${fechaLarga(h.fecha, { hora: true })}`);
   if (h.lugar.texto) L.push(`Lugar: ${h.lugar.texto}`);
   if (h.lugar.lat != null) L.push(`Mapa: https://maps.google.com/?q=${h.lugar.lat},${h.lugar.lng}`);

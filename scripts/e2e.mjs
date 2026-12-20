@@ -304,6 +304,18 @@ async function recorridoDemo(navegador, base) {
   const aviso = await p.locator('.texto-aviso').innerText();
   comprobar(aviso.includes('DP-448120') && aviso.includes('SDM 3040') && aviso.includes('Av. Italia y Comercio'), 'aviso a la aseguradora: no trae la póliza, el otro vehículo o el lugar');
   await p.locator('.hoja-cerrar').click();
+  // Los contactos de los profesionales son reales: lo que se les manda desde la demo dice que es una demo.
+  await p.click('#btn-abogado');
+  const alAbogado = await p.locator('.hoja pre').textContent();
+  comprobar(/DEMOSTRACIÓN/.test(alAbogado.split('\n').slice(0, 3).join(' ')), 'demo: el resumen que se le manda al abogado no avisa que es de demostración');
+  comprobar(await p.locator('[data-canal="WhatsApp"]').isEnabled(), 'demo: el WhatsApp publicado del abogado no se ofrece');
+  await p.locator('.hoja-cerrar').click();
+  await irA(p, '#/profesionales');
+  const [consulta] = await Promise.all([p.context().waitForEvent('page'), p.locator('[data-consulta="abogado"]').click()]);
+  // WhatsApp redirige el enlace y escribe los espacios como «+».
+  const aConsulta = decodeURIComponent(consulta.url().replace(/\+/g, ' '));
+  await consulta.close();
+  comprobar(/(wa\.me\/|phone=)59898508418/.test(aConsulta) && /demo de MV Tránsito/.test(aConsulta) && !/soy /.test(aConsulta), `demo: la consulta sin legajo no avisa que es de la demo (${aConsulta.slice(0, 90)})`);
   await irA(p, '#/vera');
   await p.fill('#texto', 'necesito una grúa, estoy en la ruta');
   await p.click('#btn-enviar');
@@ -562,10 +574,12 @@ async function recorridoCliente(navegador, base, carpeta) {
   comprobar(/59899111222/.test(destino) && /MVT-/.test(decodeURIComponent(destino)), `derivación: el enlace de WhatsApp no lleva el número o el legajo (${destino.slice(0, 90)})`);
   await irA(p, `#/legajo/${idLegajo}/bitacora`);
   comprobar(/abogado/i.test(await textoDe(p)), 'derivación: no quedó anotada en la bitácora');
-  // El escribano no tiene WhatsApp cargado: ese botón tiene que estar apagado.
+  // El escribano trae su WhatsApp publicado y en el equipo se le cargó un mail: valen los dos.
   await irA(p, `#/legajo/${idLegajo}/resumen`);
   await p.click('#btn-escribano');
-  comprobar(await p.locator('[data-canal="WhatsApp"]').isDisabled() && await p.locator('[data-canal="Mail"]').isEnabled(), 'derivación: los canales del escribano no reflejan lo configurado');
+  comprobar(await p.locator('[data-canal="WhatsApp"]').isEnabled() && await p.locator('[data-canal="Mail"]').isEnabled(), 'derivación: los canales del escribano no reflejan lo configurado');
+  const alEscribano = await p.locator('.hoja pre').textContent();
+  comprobar(/MVT-/.test(alEscribano) && !/DEMOSTRACIÓN/.test(alEscribano), 'derivación: un caso real salió marcado como demo (o el resumen vino vacío)');
   await p.locator('.velo').click({ position: { x: 5, y: 5 } });
 
   // 8. Exportaciones

@@ -48,7 +48,10 @@ export async function vista() {
       }));
       raiz.querySelectorAll('[data-consulta]').forEach((b) => b.addEventListener('click', () => {
         const p = estado.config[b.dataset.consulta];
-        const texto = `Hola, soy ${estado.usuario?.nombre ?? ''}. Te escribo desde MV Tránsito por una consulta.`;
+        // En la demo la persona es inventada: el saludo no lleva ese nombre y avisa que viene de la demo.
+        const texto = estado.usuario?.demo
+          ? 'Hola, te escribo desde la demo de MV Tránsito por una consulta.'
+          : `Hola, soy ${estado.usuario?.nombre ?? ''}. Te escribo desde MV Tránsito por una consulta.`;
         const enlace = enlaceWhatsApp(p.whatsapp, texto) || enlaceMail(p.mail, 'Consulta desde MV Tránsito', texto);
         if (!enlace) { toast('Todavía no hay un WhatsApp ni un mail cargados para esta consulta.'); return; }
         abrirExterno(enlace);

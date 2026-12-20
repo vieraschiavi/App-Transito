@@ -125,3 +125,13 @@ test('sha256 da la huella conocida, para texto y para bytes', async () => {
   assert.equal(await sha256(new Blob(['abc'])), esperado);
   assert.equal(await sha256(new TextEncoder().encode('abc')), esperado);
 });
+
+test('el resumen de un legajo de la demo avisa que no es un caso real', () => {
+  const real = crearLegajo({ tipo: 'choque', ahora: new Date('2026-12-19T15:00:00Z') });
+  assert.doesNotMatch(resumenTexto(real), /DEMOSTRACIÓN/, 'un caso real no lleva el aviso');
+  const demo = crearLegajo({ tipo: 'choque', ahora: new Date('2026-12-19T15:00:00Z'), demo: true });
+  for (const para of ['abogado', 'escribano']) {
+    const lineas = resumenTexto(demo, { para }).split('\n');
+    assert.match(lineas[1], /DEMOSTRACIÓN.*No es un caso real/, 'el aviso va arriba de todo, antes de los datos');
+  }
+});
