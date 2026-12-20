@@ -21,7 +21,6 @@ import { NAVY, AMBAR } from './marca.mjs';
 import { VIDEOS, LINK } from '../marketing/tiktok/guiones.mjs';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
 
 const AQUI = fileURLToPath(new URL('.', import.meta.url));
 const RAIZ = join(AQUI, '..');
@@ -208,6 +207,8 @@ async function main() {
   await mkdir(SALIDA, { recursive: true });
   const servidor = crearServidor();
   await new Promise((listo) => servidor.listen(0, listo));
+  // Se carga acá y no arriba: los tests importan `bloques` y en el CI playwright se instala después de npm test.
+  const { chromium } = require('playwright');
   const navegador = await chromium.launch();
   try {
     for (const video of videos) {
