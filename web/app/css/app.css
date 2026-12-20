@@ -90,6 +90,8 @@ h1, h2, h3, p { margin: 0; }
 .tarjeta p { color: var(--gris); }
 .fila { display: flex; align-items: center; gap: 12px; }
 .fila .crece { flex: 1; min-width: 0; }
+/* Una fila de un dato y un botón: si no entran juntos, el botón baja al renglón siguiente. */
+.fila.envuelve { flex-wrap: wrap; row-gap: 8px; }
 /* minmax(0,…): un campo de fecha o un texto largo no pueden ensanchar la columna más que la pantalla. */
 .pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
@@ -176,8 +178,11 @@ h1, h2, h3, p { margin: 0; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chips.rueda { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .chips.rueda::-webkit-scrollbar { display: none; }
+/* Fuera de un carril, un chip que no entra se parte en dos renglones: con una fuente más ancha que la de
+   diseño (cada teléfono trae la suya) una pregunta larga se salía de la pantalla. */
+.chips:not(.rueda) > .chip { white-space: normal; max-width: 100%; }
 /* Un chip que se toca tiene alto de dedo: 40 px a la vista y 44 px de zona sensible. */
-button.chip, a.chip { border: 0; min-height: 40px; padding: 0 14px; font-size: 13.5px; text-decoration: none; position: relative; }
+button.chip, a.chip { border: 0; min-height: 40px; padding: 5px 14px; font-size: 13.5px; line-height: 1.25; text-align: left; text-decoration: none; position: relative; }
 button.chip::after, a.chip::after { content: ""; position: absolute; inset: -2px 0; }
 button.chip.elegido { background: var(--navy2); color: #fff; }
 

@@ -667,6 +667,15 @@ async function recorridoPantallaChica(navegador, base) {
     });
     comprobar(problemas.length === 0, `${ruta} a 320 px: ${problemas.slice(0, 3).join(' · ')}`);
   }
+  // Cada teléfono trae su fuente y algunas son bastante más anchas que la de diseño. La máquina del CI usa
+  // otra que esta: lo que acá entraba justo, allá se salía. Otra vuelta con una fuente ancha forzada.
+  await p.addStyleTag({ content: ':root { --sans: "DejaVu Sans", Verdana, "Liberation Sans", sans-serif !important; }' });
+  for (const ruta of rutas) {
+    await p.evaluate((h) => { location.hash = h; }, ruta);
+    await p.waitForFunction((h) => location.hash === h && document.querySelector('#vista')?.children.length > 0, ruta);
+    await quieta(p);
+    await sinDesborde(p, `${ruta} a 320 px con fuente ancha`);
+  }
   await ctx.close();
 }
 

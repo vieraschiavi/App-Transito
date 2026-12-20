@@ -33,7 +33,7 @@ export async function vista({ repintar }) {
       <div class="tarjeta pila"><h3>Libreta de conducir</h3>
         <label class="campo"><span>Vence</span><input name="libretaVence" type="date" value="${u.libretaVence ?? ''}">
           <span class="ayuda">Te avisamos en el inicio 30 días antes.</span></label>
-        ${libreta ? html`<div class="fila"><span class="chip ${libreta.estado === 'vencido' ? 'rojo' : libreta.estado === 'pronto' ? 'ambar' : 'verde'}">${libreta.estado === 'vencido' ? 'Vencida' : 'Vigente'} · ${fechaCorta(`${libreta.vence}T12:00:00`)}</span>
+        ${libreta ? html`<div class="fila envuelve"><span class="chip ${libreta.estado === 'vencido' ? 'rojo' : libreta.estado === 'pronto' ? 'ambar' : 'verde'}">${libreta.estado === 'vencido' ? 'Vencida' : 'Vigente'} · ${fechaCorta(`${libreta.vence}T12:00:00`)}</span>
           <button class="btn claro chico" type="button" id="btn-cal-libreta">${icono('calendario')} Al calendario</button></div>` : ''}
       </div>
       <div class="tarjeta pila"><h3>Tu emergencia médica</h3>
