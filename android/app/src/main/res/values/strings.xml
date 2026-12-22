@@ -4,4 +4,6 @@
     <string name="title_activity_main">MV Tránsito</string>
     <string name="package_name">uy.mv.transito</string>
     <string name="custom_url_scheme">uy.mv.transito</string>
+    <string name="atajo_911_corto">Llamar al 911</string>
+    <string name="atajo_911_largo">Llamar al 911 (emergencia)</string>
 </resources>

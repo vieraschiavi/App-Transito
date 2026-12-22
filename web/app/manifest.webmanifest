@@ -10,8 +10,67 @@
   "background_color": "#0a1a2f",
   "theme_color": "#0a1a2f",
   "icons": [
-    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "img/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "img/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tuve un siniestro",
+      "short_name": "Emergencia",
+      "description": "911, tu seguro y la guía de Vera",
+      "url": "./index.html#/sos",
+      "icons": [
+        {
+          "src": "img/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Preguntarle a Vera",
+      "short_name": "Vera",
+      "url": "./index.html#/vera",
+      "icons": [
+        {
+          "src": "img/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Teléfonos de emergencia y seguros",
+      "short_name": "Directorio",
+      "url": "./index.html#/directorio",
+      "icons": [
+        {
+          "src": "img/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    "utilities",
+    "navigation",
+    "lifestyle"
   ]
 }

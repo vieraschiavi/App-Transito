@@ -1,12 +1,12 @@
 // Panel del profesional: todos los legajos del dispositivo (propios e importados), con su estado,
 // sus plazos y sus pendientes. Se entra con un PIN que se define en este dispositivo.
 
-import { estado, listarLegajos, guardarLegajo, guardarConfigLocal } from '../estado.js';
+import { estado, listarLegajos, guardarLegajo, guardarConfigLocal, leerLegajo } from '../estado.js';
 import { archivos } from '../db.js';
 import { html, icono, hoja, toast, leerFormulario } from '../ui.js';
 import { tarjetaLegajo } from './legajos.js';
 import { ESTADOS } from '../../core/tipos.js';
-import { importar, anotar } from '../../core/legajo.js';
+import { importar, anotar, conIdNuevo, nuevoId } from '../../core/legajo.js';
 import { plazoMasProximo } from '../../core/plazos.js';
 import { sha256 } from '../../core/hash.js';
 
@@ -101,19 +101,27 @@ export async function vista({ ir, repintar }) {
           try {
             const objeto = JSON.parse(await archivo.text());
             let l = importar(objeto);
+            // Si en el equipo ya hay un legajo con ese identificador, el importado entra como copia: no lo pisa.
+            const yaEstaba = Boolean(await leerLegajo(l.id));
+            if (yaEstaba) l = conIdNuevo(l);
+            const evidencias = [];
             for (const e of l.evidencias) {
+              // Cada evidencia importada recibe un identificador propio: así no puede caer sobre la foto de otro legajo.
+              const id = nuevoId('ev');
               const dato = objeto.binarios?.[e.id];
+              evidencias.push({ ...e, id });
               if (!dato) continue;
               // Solo contenido embebido: un archivo ajeno no puede hacer que el panel salga a buscar una dirección.
               if (typeof dato !== 'string' || !dato.startsWith('data:')) throw new Error(`La evidencia “${e.nombre ?? e.id}” no viene dentro del archivo.`);
               const blob = await dataURLaBlob(dato);
               // La huella se vuelve a calcular: si el archivo fue tocado en el camino, se nota.
               if (e.sha256 && (await sha256(blob)) !== e.sha256) throw new Error(`La evidencia “${e.nombre}” no coincide con su huella: el archivo fue modificado.`);
-              await archivos.set(e.id, blob);
+              await archivos.set(id, blob);
             }
+            l = { ...l, evidencias };
             l = anotar(l, 'experto', 'Legajo importado al panel', archivo.name);
             await guardarLegajo(l);
-            toast(`Legajo ${l.numero} importado`);
+            toast(yaEstaba ? `Legajo ${l.numero} importado como copia: ya había uno igual en este equipo` : `Legajo ${l.numero} importado`, yaEstaba ? 5000 : undefined);
             repintar();
           } catch (error) { toast(error.message || 'No se pudo leer el archivo.', 5000); }
         });

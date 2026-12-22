@@ -93,8 +93,8 @@ Si tenés que moverlo por seguridad, marcá antes dónde quedó cada rueda con u
 - **Entorno:** carteles de PARE o ceda el paso, semáforos, frenadas, pozos, obras, iluminación.
 - **Lesiones visibles**, solo si la persona está de acuerdo.
 
-En el legajo, cada foto queda con fecha, ubicación y un sello de integridad.`,
-    voz: 'Sacá de más, que después no se puede volver atrás. Una panorámica del lugar, la posición final de los autos antes de moverlos, los daños de cerca y de lejos, la matrícula del otro, su licencia, su libreta y el comprobante del seguro. Y el entorno: carteles, semáforos, frenadas o pozos. Cada foto queda guardada en el legajo con fecha y ubicación.',
+En el legajo, cada foto queda con fecha, un sello de integridad y, si la sacás desde la app, la ubicación.`,
+    voz: 'Sacá de más, que después no se puede volver atrás. Primero, una panorámica del lugar. Después, cómo quedaron los autos, antes de moverlos. Los daños, de cerca y de lejos. La matrícula del otro, su licencia, su libreta y el comprobante del seguro. Y el entorno: carteles, semáforos, frenadas o pozos. Cada foto queda guardada en el legajo con la fecha, y con la ubicación si la sacás desde la app.',
     fuentes: [],
     sugerir: ['datos_tercero', 'sello_integridad', 'escribano_acta'],
   },
@@ -133,7 +133,7 @@ Mirá también si hay **cámaras** de comercios, edificios o de tránsito apunta
 - **Copia del parte en rutas nacionales:** la entrega Policía Caminera, sin costo. Si hubo lesionados o fallecidos, se tramita a través de la Fiscalía.
 
 El parte policial es uno de los documentos mínimos que pide la aseguradora para un reclamo por SOA.`,
-    voz: 'En el momento, llamá al nueve once. Si no vino nadie, hacé la denuncia cuanto antes en la seccional de la zona, y pedí el número de novedad para anotarlo en el legajo. La denuncia en línea no sirve para siniestros de tránsito. El parte policial es uno de los documentos que te va a pedir la aseguradora.',
+    voz: 'En el momento, llamá al nueve once. Si no vino nadie, hacé la denuncia cuanto antes en la seccional de la zona. Y pedí el número de novedad, para anotarlo en el legajo. La denuncia en línea no sirve para siniestros de tránsito. El parte policial es uno de los documentos que te va a pedir la aseguradora.',
     fuentes: [{ t: 'Reglamento Nacional de Circulación Vial, art. 26.1 c', u: RNCV }, { t: 'Trámite: copia de partes de siniestros', u: 'https://www.gub.uy/tramites/copia-partes-siniestros' }, { t: 'Ministerio del Interior: denuncia en línea', u: 'https://www.gub.uy/ministerio-interior/tramites-y-servicios/servicios/denuncia-linea' }],
     sugerir: ['soa_reclamo', 'aviso_seguro'],
   },
@@ -164,6 +164,20 @@ Contá los hechos como fueron, sin opinar sobre quién tuvo la culpa. Eso se res
     sugerir: ['mover_vehiculos', 'documentos'],
   },
   {
+    id: 'auxilio_ruta', tema: 'momento', titulo: 'Grúa y auxilio: a quién llamar',
+    claves: ['grua', 'auxilio', 'auxilio mecanico', 'remolque', 'remolcar', 'no arranca', 'no anda', 'no puede circular', 'quede tirado', 'quede en la ruta', 'tirado en la ruta', 'cvu', '288', 'peaje', 'traslado del auto', 'llevar el auto'],
+    respuesta: `Si el vehículo no puede seguir:
+
+- **Tu seguro**: casi todas las pólizas incluyen auxilio y grúa. En la app lo tenés en **Emergencia → Tu seguro**, con el teléfono de tu aseguradora.
+- **En una ruta nacional con peaje**: Corporación Vial del Uruguay tiene **auxilio mecánico gratuito** para autos, las 24 horas, llamando al ***288** desde el celular. Incluye mecánica ligera, rescate del vehículo accidentado y traslado hasta la base más cercana. No cubre camiones ni ómnibus.
+- **Si hay heridos o el vehículo es un peligro** en la calzada: primero el **911**.
+
+Antes de que se lleven el vehículo, **sacale fotos** donde quedó y anotá a dónde lo trasladan.`,
+    voz: 'Si el vehículo no puede seguir, llamá al auxilio de tu seguro: lo tenés en Emergencia, con su teléfono. Si estás en una ruta nacional con peaje, hay auxilio mecánico gratuito para autos llamando al asterisco dos ocho ocho desde el celular. Y antes de que se lo lleven, sacale fotos donde quedó y anotá a dónde lo trasladan.',
+    fuentes: [{ t: 'Corporación Vial del Uruguay: auxilio mecánico', u: 'https://www.cvu.com.uy/Descargas/CVU-Folleto-Diptico-Auxilio-Mecanico.pdf' }],
+    sugerir: ['fotos', 'aviso_seguro'],
+  },
+  {
     id: 'deberes', tema: 'momento', titulo: 'Tus deberes legales en un siniestro',
     claves: ['obligacion', 'obligaciones', 'deber', 'deberes', 'me puedo ir', 'irme', 'me fui', 'me asuste', 'retirarme', 'quedarme', 'tengo que esperar', 'abandonar', 'obligado'],
     respuesta: `Si estás involucrado en un siniestro, la ley te obliga a:
@@ -175,7 +189,7 @@ Contá los hechos como fueron, sin opinar sobre quién tuvo la culpa. Eso se res
 - **Dar aviso** y denunciar el hecho ante la autoridad.
 
 Si te fuiste del lugar, no lo dejes pasar: hablá hoy mismo con el abogado antes de hacer cualquier otra cosa.`,
-    voz: 'Si estás involucrado, la ley te obliga a detenerte y quedarte hasta que llegue la autoridad, a socorrer a los lesionados, a señalizar, a no alterar las evidencias y a denunciar el hecho. Si te fuiste del lugar, no lo dejes pasar: hablá hoy mismo con el abogado.',
+    voz: 'Si estás involucrado, la ley te obliga a varias cosas. A detenerte, y quedarte hasta que llegue la autoridad. A socorrer a los lesionados. A señalizar. A no alterar las evidencias. Y a denunciar el hecho. Si te fuiste del lugar, no lo dejes pasar: hablá hoy mismo con el abogado.',
     fuentes: [{ t: 'Ley 18.191, art. 43', u: `${L18191}/43` }],
     derivar: 'abogado', sugerir: ['penal', 'emergencia_heridos'],
   },
@@ -431,7 +445,7 @@ Qué guardar:
 - Constancia médica del mismo día.
 
 En transporte de pasajeros suele haber además un seguro propio del servicio: el abogado te dice contra quién conviene ir.`,
-    voz: 'Como pasajero sos un tercero, así que tus lesiones están cubiertas por el seguro obligatorio del vehículo responsable, con algunas exclusiones. Guardá la matrícula o el número de coche, el boleto o la captura del viaje, la hora y el lugar, y hacete ver por un médico el mismo día. El abogado te dice contra quién conviene reclamar.',
+    voz: 'Como pasajero, sos un tercero. Así que tus lesiones las cubre el seguro obligatorio del vehículo responsable, con algunas exclusiones. Guardá la matrícula o el número de coche, el boleto o la captura del viaje, la hora y el lugar. Y hacete ver por un médico el mismo día. El abogado te dice contra quién conviene reclamar.',
     fuentes: [{ t: 'Ley 18.412, arts. 2 y 6', u: `${L18412}/6` }],
     derivar: 'abogado', sugerir: ['soa_reclamo', 'atencion_medica'],
   },
@@ -476,7 +490,7 @@ Sin identificar al responsable, los daños materiales solo los cubre tu propio s
   },
   {
     id: 'animal', tema: 'casos', titulo: 'Choque con un animal suelto',
-    claves: ['animal', 'vaca', 'caballo', 'perro', 'oveja', 'animal suelto', 'ganado', 'jabali', 'carpincho', 'en la ruta'],
+    claves: ['animal', 'vaca', 'caballo', 'perro', 'oveja', 'animal suelto', 'ganado', 'jabali', 'carpincho', 'animal en la ruta', 'toro', 'ternero'],
     respuesta: `- Señalizá bien: un animal en la ruta es un peligro para el que viene atrás.
 - Llamá al **911** (en ruta, Policía Caminera) para que quede constancia y retiren al animal.
 - Fotos del animal, de la **marca o caravana** si tiene, de alambrados o porteras abiertas cerca, y de tu vehículo.
@@ -513,7 +527,7 @@ Un pozo se tapa o una obra se señaliza en días: un **acta notarial de constata
 - Testigos de afuera de la fila.
 
 Con varios involucrados suele haber varias aseguradoras discutiendo entre sí: no firmes nada con ninguna hasta hablar con el abogado.`,
-    voz: 'Con tres o más vehículos, lo importante es reconstruir el orden de los impactos. Sacá fotos de todos los vehículos en su posición y tomá los datos y el seguro de cada conductor, no solo del que te tocó. Anotá cuántos golpes sentiste y en qué orden. Y no firmes nada con ninguna aseguradora hasta hablar con el abogado.',
+    voz: 'Con tres o más vehículos, lo importante es reconstruir el orden de los impactos. Sacá fotos de todos los vehículos en su posición. Y tomá los datos y el seguro de cada conductor, no solo del que te tocó. Anotá cuántos golpes sentiste y en qué orden. Y no firmes nada con ninguna aseguradora hasta hablar con el abogado.',
     fuentes: [],
     derivar: 'abogado', sugerir: ['fotos', 'datos_tercero', 'no_firmar'],
   },
@@ -531,7 +545,7 @@ Con varios involucrados suele haber varias aseguradoras discutiendo entre sí: n
 - Te piden **firmar** algo.
 
 Desde el legajo podés enviarle el resumen del caso por WhatsApp o mail con un toque. Cuanto más completo esté, menos idas y vueltas.`,
-    voz: 'Conviene hablar con el abogado si hay lesionados, si te citó la policía o la fiscalía, si el otro no tiene seguro o discute la responsabilidad, si la aseguradora rechazó o te hizo una oferta, o si te piden firmar algo. Desde el legajo le podés enviar el resumen del caso con un toque.',
+    voz: 'Conviene hablar con el abogado en estos casos. Si hay lesionados. Si te citó la policía o la fiscalía. Si el otro no tiene seguro, o discute la responsabilidad. Si la aseguradora rechazó el reclamo, o te hizo una oferta. O si te piden que firmes algo. Desde el legajo le mandás el resumen del caso con un toque.',
     fuentes: [],
     derivar: 'abogado', sugerir: ['honorarios', 'no_firmar'],
   },
@@ -574,7 +588,7 @@ Desde el legajo podés pedirle presupuesto y coordinación al escribano.`,
 - **Compraventa** del vehículo, antes o después del siniestro.
 
 Qué corresponde en tu caso y cuánto cuesta lo conversás con el escribano.`,
-    voz: 'Además de las actas, el escribano interviene en la certificación de firmas de un acuerdo, en cartas poder si otra persona va a hacer trámites por vos, y en los títulos del vehículo cuando hay destrucción total o una compraventa. Qué corresponde en tu caso lo conversás con él.',
+    voz: 'Además de las actas, el escribano interviene en otras cosas. Certifica las firmas de un acuerdo. Hace cartas poder, si otra persona va a hacer trámites por vos. Y se ocupa de los títulos del vehículo, cuando hay destrucción total o una compraventa. Qué corresponde en tu caso, lo conversás con él.',
     fuentes: [],
     derivar: 'escribano', sugerir: ['escribano_acta', 'oferta'],
   },
@@ -619,7 +633,7 @@ Te ayudo a:
 - Llegar al **abogado** y al **escribano** con el caso ordenado.
 
 Te doy orientación general: las decisiones de tu caso las tomás con el profesional.`,
-    voz: 'Soy Vera, la asistente de MV Tránsito. Soy un programa, no una persona. Te ayudo a saber qué hacer en el momento de un siniestro, a armar un legajo con fotos, datos y plazos, y a llegar al abogado y al escribano con el caso ordenado. Te doy orientación general: las decisiones de tu caso las tomás con el profesional.',
+    voz: 'Soy Vera, la asistente de MV Tránsito. Soy un programa, no una persona. Te ayudo a saber qué hacer en el momento de un siniestro. A armar un legajo con fotos, datos y plazos. Y a llegar al abogado y al escribano con el caso ordenado. Te doy orientación general: las decisiones de tu caso las tomás con el profesional.',
     fuentes: [],
     sugerir: ['primeros_pasos', 'plazos', 'abogado_cuando'],
   },
@@ -654,6 +668,10 @@ export const FRASES = Object.freeze({
   anotado: {
     texto: 'Listo, lo anoté en el legajo.',
     voz: 'Listo, lo anoté en el legajo.',
+  },
+  detecte: {
+    texto: 'Detecté estos datos. ¿Los anoto en el legajo como datos del otro vehículo?',
+    voz: 'Detecté estos datos. ¿Los anoto en el legajo, como datos del otro vehículo?',
   },
   escucho: {
     texto: 'Te escucho.',

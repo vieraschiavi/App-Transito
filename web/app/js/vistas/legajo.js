@@ -1,17 +1,20 @@
 // Detalle de un legajo: resumen, evidencia, partes, plazos, bitácora y el seguimiento del profesional.
 
-import { estado, leerLegajo, guardarLegajo, borrarLegajo } from '../estado.js';
-import { html, icono, hoja, toast, leerFormulario, confirmar, formato } from '../ui.js';
-import { cargarEvidencias, borrarEvidencia, elegirArchivos, urlDe } from '../evidencias.js';
+import { estado, leerLegajo, guardarLegajo, borrarLegajo, actorActual } from '../estado.js';
+import { cambiarVehiculoDelLegajo } from '../siniestro.js';
+import { html, icono, hoja, toast, leerFormulario, confirmar, formato, visorFoto, unaVez } from '../ui.js';
+import { cargarEvidencias, borrarEvidencia, elegirArchivos, urlDe, procedencia } from '../evidencias.js';
 import { derivar, exportarLegajoHTML, exportarLegajoDatos } from '../derivar.js';
 import { TIPO_POR_ID, ESTADOS, ESTADO_POR_ID, CATEGORIAS_FOTO, CATEGORIA_POR_ID } from '../../core/tipos.js';
-import { completitud, actualizarHecho, anotar, agregarTercero, quitarTercero, agregarTestigo, quitarTestigo, cambiarEstado, agregarNotaExperto } from '../../core/legajo.js';
+import { completitud, actualizarHecho, anotar, agregarTercero, quitarTercero, agregarTestigo, quitarTestigo, cambiarEstado, agregarNotaExperto, marcarDocumentacion, marcarRespuestaReclamo } from '../../core/legajo.js';
 import { plazosDe, textoRestan } from '../../core/plazos.js';
 import { sellar, selloVigente } from '../../core/hash.js';
 import { fechaLarga, fechaCorta } from '../../core/texto.js';
 import { enlaceMapa } from '../../core/enlaces.js';
 import { RUTAS } from '../../core/guia.js';
 import { ASEGURADORAS } from '../../core/directorio.js';
+import { eventoDeDia, diaDe } from '../../core/calendario.js';
+import { botonesSeguro, hojaAviso, alCalendario, montarAsistencia } from '../asistir.js';
 
 const PESTANAS = [['resumen', 'Resumen'], ['evidencia', 'Evidencia'], ['partes', 'Partes'], ['plazos', 'Plazos'], ['bitacora', 'Bitácora'], ['profesional', 'Profesional']];
 const ACTOR = { cliente: 'Vos', vera: 'Vera', experto: 'Profesional', sistema: 'Sistema' };
@@ -23,8 +26,9 @@ export async function vista({ params, ir }) {
   let pestana = PESTANAS.some(([id]) => id === params[1]) ? params[1] : 'resumen';
   let selloOk = legajo.sello ? await selloVigente(legajo) : false;
 
-  const guardar = async (nuevo) => { legajo = nuevo; await guardarLegajo(legajo); selloOk = legajo.sello ? await selloVigente(legajo) : false; };
-  const autor = () => (estado.experto ? (estado.usuario?.nombre ?? 'Profesional') : 'cliente');
+  // Un solo legajo en memoria: cada cambio se aplica sobre él en el momento y después se escribe.
+  const aplicar = async (fn) => { legajo = fn(legajo); await guardarLegajo(legajo); selloOk = legajo.sello ? await selloVigente(legajo) : false; return legajo; };
+  const acceso = { leer: () => legajo, aplicar };
 
   return {
     titulo: legajo.numero, atras: estado.experto ? '#/experto' : '#/legajos',
@@ -48,11 +52,13 @@ export async function vista({ params, ir }) {
             <div class="dato"><span>Aviso al seguro</span><b>${h.avisoAseguradora?.hecho ? `Hecho${h.avisoAseguradora.numero ? ` · n.º ${h.avisoAseguradora.numero}` : ''}` : 'Pendiente'}</b></div>
             ${h.relato ? html`<hr class="sep"><p class="chico" style="color:var(--tinta)">${h.relato}</p>` : ''}
           </div>
-          <div class="tarjeta"><h3>Tu vehículo</h3>
+          <div class="tarjeta"><div class="fila"><h3 class="crece">Tu vehículo</h3><button class="btn fantasma chico" id="btn-vehiculo">${icono('lapiz')} ${legajo.vehiculo ? 'Cambiar' : 'Agregar'}</button></div>
             ${legajo.vehiculo ? html`<div class="dato"><span>Vehículo</span><b>${legajo.vehiculo.marca} ${legajo.vehiculo.modelo} ${legajo.vehiculo.anio}</b></div>
               <div class="dato"><span>Matrícula</span><b>${legajo.vehiculo.matricula}</b></div>
-              <div class="dato"><span>Seguro</span><b>${legajo.vehiculo.cobertura === 'ninguno' ? 'Sin seguro' : [legajo.vehiculo.aseguradora, legajo.vehiculo.poliza].filter(Boolean).join(' · ') || 'Sin cargar'}</b></div>`
-    : html`<p class="chico" style="margin-top:6px">En este caso no ibas en un vehículo propio.</p>`}
+              <div class="dato"><span>Seguro</span><b>${legajo.vehiculo.cobertura === 'ninguno' ? 'Sin seguro' : [legajo.vehiculo.aseguradora, legajo.vehiculo.poliza].filter(Boolean).join(' · ') || 'Sin cargar'}</b></div>
+              ${legajo.vehiculo.cobertura !== 'ninguno' && legajo.vehiculo.aseguradora ? html`<div style="margin-top:12px">${botonesSeguro(legajo.vehiculo, { cuantas: 2 })}</div>
+                <button class="btn ${h.avisoAseguradora?.hecho ? 'claro' : 'ambar'} ancho" id="btn-aviso" style="margin-top:10px">${icono('documento')} ${h.avisoAseguradora?.hecho ? 'Ver el aviso a mi aseguradora' : 'Avisar a mi aseguradora'}</button>` : ''}`
+    : html`<p class="chico" style="margin-top:6px">Este legajo no tiene un vehículo tuyo. Si ibas en el tuyo, agregalo: de él salen tu seguro y el plazo para avisarle.</p>`}
           </div>
           <div class="tarjeta"><h3>Cómo sigue un caso así</h3>
             <p class="chico" style="margin-top:6px"><b>A quién se reclama:</b> ${ruta.reclamo}</p>
@@ -89,13 +95,13 @@ export async function vista({ params, ir }) {
         partes: () => html`
           <div class="seccion" style="margin-top:0"><h2>Terceros</h2>
           ${legajo.terceros.length ? legajo.terceros.map((t) => html`<div class="tarjeta"><div class="fila"><div class="crece"><h3>${t.nombre || t.matricula || 'Tercero'}</h3><p class="mini">${t.rol ?? ''}</p></div>
-            <button class="btn fantasma chico" data-quitar-tercero="${t.id}" aria-label="Quitar">${icono('basura')}</button></div>
+            <button class="btn fantasma chico" data-quitar-tercero="${t.id}" aria-label="Quitar a ${t.nombre || t.matricula || 'este tercero'}">${icono('basura')}</button></div>
             ${[['Cédula', t.ci], ['Teléfono', t.telefono], ['Matrícula', t.matricula], ['Vehículo', [t.marca, t.modelo].filter(Boolean).join(' ')], ['Aseguradora', t.aseguradora], ['Póliza', t.poliza]].filter(([, v]) => v).map(([k, v]) => html`<div class="dato"><span>${k}</span><b>${v}</b></div>`)}</div>`)
     : html`<p class="chico">No hay terceros cargados.</p>`}
           <button class="btn claro ancho" id="btn-tercero" style="margin-top:10px">${icono('persona')} Agregar tercero</button></div>
           <div class="seccion"><h2>Testigos</h2>
           ${legajo.testigos.length ? legajo.testigos.map((t) => html`<div class="tarjeta"><div class="fila"><div class="crece"><h3>${t.nombre || 'Testigo'}</h3><p class="chico">${[t.telefono, t.nota].filter(Boolean).join(' · ')}</p></div>
-            <button class="btn fantasma chico" data-quitar-testigo="${t.id}" aria-label="Quitar">${icono('basura')}</button></div></div>`)
+            <button class="btn fantasma chico" data-quitar-testigo="${t.id}" aria-label="Quitar a ${t.nombre || 'este testigo'}">${icono('basura')}</button></div></div>`)
     : html`<p class="chico">No hay testigos cargados.</p>`}
           <button class="btn claro ancho" id="btn-testigo" style="margin-top:10px">${icono('personas')} Agregar testigo</button></div>`,
 
@@ -103,13 +109,19 @@ export async function vista({ params, ir }) {
           const lista = plazosDe(legajo);
           return html`
           <div class="aviso info" style="margin-bottom:12px">${icono('info')}<span>Plazos generales de la ley, contados desde el ${fechaCorta(legajo.hecho.fecha)}. No contemplan interrupciones ni lo que diga tu póliza: confirmalos con el abogado y no esperes al límite.</span></div>
+          ${lista.some((p) => p.estado !== 'cumplido' && p.restan >= 0) ? html`<button class="btn claro ancho" id="btn-cal-todos" style="margin-bottom:12px">${icono('calendario')} Llevar todos los plazos a mi calendario</button>` : ''}
           ${lista.map((p) => html`<div class="tarjeta plazo ${p.estado === 'pronto' ? 'pronto' : p.estado === 'vencido' ? 'vencido' : ''}">
             <div class="fila"><div class="crece"><h3>${p.nombre}</h3><p class="mini">Hasta el ${fechaLarga(p.vence)}</p></div>
               <span class="chip ${p.estado === 'cumplido' ? 'verde' : p.estado === 'vencido' ? 'rojo' : p.estado === 'pronto' ? 'ambar' : 'gris'}">${p.estado === 'cumplido' ? 'Cumplido' : p.estado === 'vencido' ? 'Vencido' : p.estado === 'pronto' ? 'Se acerca' : 'En plazo'}</span></div>
             ${p.estado === 'cumplido' ? '' : html`<p class="dias" style="margin-top:8px;color:${p.estado === 'vencido' ? 'var(--rojo)' : 'var(--tinta)'}">${textoRestan(p.restan)}</p>`}
             <p class="chico" style="margin-top:6px">${p.detalle}</p>
             <p class="mini" style="margin-top:6px"><a href="${p.url}" target="_blank" rel="noopener">${p.norma}</a></p>
-            ${p.id === 'aviso_aseguradora' && p.estado !== 'cumplido' ? html`<button class="btn claro chico" data-avise style="margin-top:10px">${icono('ok')} Ya avisé a mi aseguradora</button>` : ''}
+            <div class="btn-fila" style="margin-top:10px">
+              ${p.id === 'aviso_aseguradora' && p.estado !== 'cumplido' ? html`<button class="btn claro chico" data-avise>${icono('ok')} Ya avisé a mi aseguradora</button>` : ''}
+              ${p.id === 'documentacion_aseguradora' ? html`<button class="btn claro chico" data-documentacion="${p.estado === 'cumplido' ? 'no' : 'si'}">${icono('ok')} ${p.estado === 'cumplido' ? 'Marcar como pendiente' : 'Ya entregué la documentación'}</button>` : ''}
+              ${p.id === 'respuesta_soa' ? html`<button class="btn claro chico" data-respondio="${p.estado === 'cumplido' ? 'no' : 'si'}">${icono('ok')} ${p.estado === 'cumplido' ? 'Marcar como pendiente' : 'La aseguradora ya respondió'}</button>` : ''}
+              ${p.estado !== 'cumplido' && p.restan >= 0 ? html`<button class="btn claro chico" data-cal="${p.id}" aria-label="Recordarme: ${p.nombre}">${icono('calendario')} Recordarme</button>` : ''}
+            </div>
           </div>`)}`;
         },
 
@@ -152,7 +164,13 @@ export async function vista({ params, ir }) {
 
       function enganchar() {
         const q = (s) => cont.querySelector(s);
-        cont.querySelectorAll('[data-pestana]').forEach((b) => b.addEventListener('click', () => { pestana = b.dataset.pestana; pintar(); }));
+        cont.querySelectorAll('[data-pestana]').forEach((b) => b.addEventListener('click', () => {
+          pestana = b.dataset.pestana;
+          pintar();
+          // Al repintar, el foco del teclado tiene que seguir en la pestaña elegida.
+          cont.querySelector('[data-pestana].activa')?.focus({ preventScroll: true });
+        }));
+        q('#btn-vehiculo')?.addEventListener('click', async () => { if (await cambiarVehiculoDelLegajo(acceso, actorActual())) { toast('Vehículo del legajo actualizado'); pintar(); } });
         q('#btn-abogado')?.addEventListener('click', () => derivar(legajo, 'abogado', (l) => { legajo = l; pintar(); }));
         q('#btn-escribano')?.addEventListener('click', () => derivar(legajo, 'escribano', (l) => { legajo = l; pintar(); }));
 
@@ -198,7 +216,7 @@ export async function vista({ params, ir }) {
               policia: { intervino: tri(d.policia), seccional: d.seccional, novedad: d.novedad }, relato: d.relato,
               avisoAseguradora: { ...h0.avisoAseguradora, numero: d.numero, hecho: h0.avisoAseguradora?.hecho || Boolean(d.numero), fecha: h0.avisoAseguradora?.fecha ?? (d.numero ? new Date().toISOString() : null) },
             };
-            await guardar(anotar(actualizarHecho(legajo, cambios), autor() === 'cliente' ? 'cliente' : 'experto', 'Datos del hecho editados'));
+            await aplicar((l) => anotar(actualizarHecho(l, cambios), actorActual(), 'Datos del hecho editados'));
             h.cerrar();
             toast('Guardado');
             pintar();
@@ -206,23 +224,25 @@ export async function vista({ params, ir }) {
         });
 
         // evidencia
-        q('#btn-sellar')?.addEventListener('click', async () => {
-          const sellado = await sellar(legajo);
-          await guardar(anotar(sellado, 'sistema', 'Legajo sellado', `${sellado.sello.archivos} archivo(s) · ${sellado.sello.hash.slice(0, 16)}…`));
-          toast('Legajo sellado');
+        q('#btn-sellar')?.addEventListener('click', unaVez(async () => {
+          const base = legajo;
+          const { sello } = await sellar(base);
+          // El sello vale para las fotos sobre las que se calculó: si mientras tanto cambió algo, no se aplica.
+          await aplicar((l) => (l.evidencias.length === base.evidencias.length
+            ? anotar({ ...l, sello }, 'sistema', 'Legajo sellado', `${sello.archivos} archivo(s) · ${sello.hash.slice(0, 16)}…`) : l));
+          toast(legajo.sello ? 'Legajo sellado' : 'Cambió la evidencia mientras se sellaba. Tocá de nuevo.');
           pintar();
-        });
+        }));
         const sumar = (camara) => {
           const h = hoja(html`<h2>¿Qué vas a cargar?</h2><div class="lista">${CATEGORIAS_FOTO.map((c) => html`<button class="item" data-cat="${c.id}"><span class="ic">${icono('camara')}</span><span class="cuerpo"><b>${c.nombre}</b><small style="white-space:normal">${c.guia}</small></span></button>`)}</div>`);
           h.raiz.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', async () => {
             h.cerrar();
             const elegidos = await elegirArchivos({ camara });
             if (!elegidos.length) return;
-            toast('Guardando y sellando…');
-            const antes = legajo.evidencias.length;
-            legajo = await cargarEvidencias(legajo, b.dataset.cat, elegidos);
-            selloOk = false;
-            toast(legajo.evidencias.length > antes ? 'Evidencia guardada. Volvé a sellar el legajo.' : 'Ese archivo ya estaba cargado');
+            toast('Guardando y sellando…', 20000);
+            const r = await cargarEvidencias(acceso, b.dataset.cat, elegidos, { camara });
+            toast(r.fallo ? `No se pudieron guardar todas las fotos${r.sumadas ? ` (quedaron ${r.sumadas})` : ''}. Puede faltar espacio en el teléfono.`
+              : r.sumadas ? 'Evidencia guardada. Volvé a sellar el legajo.' : 'Ese archivo ya estaba cargado', r.fallo ? 5000 : undefined);
             pintar();
           }));
         };
@@ -230,24 +250,21 @@ export async function vista({ params, ir }) {
         q('#btn-galeria')?.addEventListener('click', () => sumar(false));
         cont.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', async () => {
           const e = legajo.evidencias.find((x) => x.id === b.dataset.ver);
-          const capas = document.getElementById('capas');
-          const v = document.createElement('div');
-          v.className = 'visor';
-          v.innerHTML = html`<img src="${await urlDe(e.id)}" alt="${CATEGORIA_POR_ID[e.categoria].nombre}">
-            <button class="cerrar" aria-label="Cerrar">${icono('x', 'width="20" height="20"')}</button>
-            <div class="pie"><b>${CATEGORIA_POR_ID[e.categoria].nombre}</b>${e.demo ? (e.credito ? ' · foto de archivo' : ' · ilustración de demo') : ''}<br>${e.credito ? html`<span style="color:#b9c6d8">Foto: ${e.credito}${/^https:\/\//.test(e.fuente ?? '') ? html` · <a href="${e.fuente}" target="_blank" rel="noopener" style="color:#f5b83d">original</a>` : ''}</span><br>` : ''}${fechaLarga(e.capturada, { hora: true })}${e.lat != null ? ` · ${e.lat}, ${e.lng}` : ''}
-              <br><span class="mono" style="color:#b9c6d8">SHA-256 ${e.sha256 ?? 'sin huella'}</span>
-              <br><button class="btn fantasma chico" data-borrar style="color:#ff9a9d;padding:0;margin-top:6px">${icono('basura')} Quitar del legajo</button></div>`.toString();
-          v.querySelector('.cerrar').addEventListener('click', () => v.remove());
-          v.querySelector('[data-borrar]').addEventListener('click', async () => {
-            v.remove();
-            if (await confirmar('¿Quitar esta evidencia?', 'Queda anotado en la bitácora que se quitó, y el legajo hay que volver a sellarlo.', { si: 'Quitar', peligro: true })) {
-              legajo = await borrarEvidencia(legajo, e.id);
-              selloOk = false;
+          if (!e) return;
+          const nombre = CATEGORIA_POR_ID[e.categoria].nombre;
+          visorFoto({
+            url: await urlDe(e.id), alt: nombre,
+            pie: html`<b>${nombre}</b>${e.demo ? (e.credito ? ' · foto de archivo' : ' · ilustración de demo') : ''}<br>
+              ${e.credito ? html`<span style="color:#b9c6d8">Foto: ${e.credito}${/^https:\/\//.test(e.fuente ?? '') ? html` · <a href="${e.fuente}" target="_blank" rel="noopener" style="color:#f5b83d">original</a>` : ''}</span><br>` : ''}
+              ${[procedencia(e), `${e.origen === 'galeria' ? 'cargada el ' : ''}${fechaLarga(e.capturada, { hora: true })}`].filter(Boolean).join(' · ')}${typeof e.lat === 'number' ? ` · ${e.lat}, ${e.lng}` : ''}
+              <br><span class="mono" style="color:#b9c6d8">SHA-256 ${e.sha256 ?? 'sin huella'}</span>`,
+            acciones: [{ rotulo: 'Quitar del legajo', icono: 'basura', clase: 'claro', alTocar: async ({ cerrar }) => {
+              if (!(await confirmar('¿Quitar esta evidencia?', 'Queda anotado en la bitácora que se quitó, y el legajo hay que volver a sellarlo.', { si: 'Quitar', peligro: true }))) return;
+              cerrar();
+              await borrarEvidencia(acceso, e.id);
               pintar();
-            }
+            } }],
           });
-          capas.appendChild(v);
         }));
 
         // partes
@@ -264,8 +281,9 @@ export async function vista({ params, ir }) {
           h.raiz.querySelector('#f-ter').addEventListener('submit', async (ev) => {
             ev.preventDefault();
             const d = leerFormulario(ev.currentTarget);
-            if (!d.nombre && !d.matricula) { toast('Cargá al menos el nombre o la matrícula.'); return; }
-            await guardar(agregarTercero(legajo, { ...d, matricula: d.matricula.toUpperCase() }));
+            // El rol viene escrito de entrada: cuenta como dato solo lo que la persona cargó.
+            if (!Object.entries(d).some(([k, v]) => k !== 'rol' && v)) { toast('Escribí al menos un dato del tercero.'); return; }
+            await aplicar((l) => agregarTercero(l, { ...d, matricula: d.matricula.toUpperCase() }, new Date(), actorActual()));
             h.cerrar(); pintar();
           });
         });
@@ -278,32 +296,81 @@ export async function vista({ params, ir }) {
           h.raiz.querySelector('#f-tes').addEventListener('submit', async (ev) => {
             ev.preventDefault();
             const d = leerFormulario(ev.currentTarget);
-            if (!d.nombre && !d.telefono) { toast('Cargá el nombre o el teléfono.'); return; }
-            await guardar(agregarTestigo(legajo, d));
+            if (!Object.values(d).some(Boolean)) { toast('Escribí al menos un dato del testigo.'); return; }
+            await aplicar((l) => agregarTestigo(l, d, new Date(), actorActual()));
             h.cerrar(); pintar();
           });
         });
-        cont.querySelectorAll('[data-quitar-tercero]').forEach((b) => b.addEventListener('click', async () => { await guardar(quitarTercero(legajo, b.dataset.quitarTercero)); pintar(); }));
-        cont.querySelectorAll('[data-quitar-testigo]').forEach((b) => b.addEventListener('click', async () => { await guardar(quitarTestigo(legajo, b.dataset.quitarTestigo)); pintar(); }));
+        cont.querySelectorAll('[data-quitar-tercero]').forEach((b) => b.addEventListener('click', async () => {
+          const t = legajo.terceros.find((x) => x.id === b.dataset.quitarTercero);
+          if (!t || !(await confirmar(`¿Quitar a ${t.nombre || t.matricula || 'este tercero'}?`, 'Se borran sus datos del legajo. Queda anotado en la bitácora que se quitó.', { si: 'Quitar', peligro: true }))) return;
+          await aplicar((l) => quitarTercero(l, t.id, new Date(), actorActual()));
+          pintar();
+        }));
+        cont.querySelectorAll('[data-quitar-testigo]').forEach((b) => b.addEventListener('click', async () => {
+          const t = legajo.testigos.find((x) => x.id === b.dataset.quitarTestigo);
+          if (!t || !(await confirmar(`¿Quitar a ${t.nombre || 'este testigo'}?`, 'Se borran sus datos del legajo. Queda anotado en la bitácora que se quitó.', { si: 'Quitar', peligro: true }))) return;
+          await aplicar((l) => quitarTestigo(l, t.id, new Date(), actorActual()));
+          pintar();
+        }));
+
+        // seguro propio: llamar, aviso redactado y marcar que se avisó
+        montarAsistencia(cont, { vehiculo: legajo.vehiculo, lugar: legajo.hecho.lugar.texto });
+        q('#btn-aviso')?.addEventListener('click', () => hojaAviso(legajo, async (numero) => {
+          await aplicar((actual) => {
+            const previo = actual.hecho.avisoAseguradora ?? {};
+            const l = actualizarHecho(actual, { avisoAseguradora: { hecho: true, numero, fecha: previo.fecha ?? new Date().toISOString() } });
+            return previo.hecho ? l : anotar(l, actorActual(), 'Aviso a la aseguradora', numero ? `Siniestro n.º ${numero}` : '');
+          });
+          toast('Aviso anotado en el legajo');
+          pintar();
+        }));
+
+        // plazos al calendario del teléfono
+        const eventoDePlazo = (p) => eventoDeDia({
+          uid: `${legajo.id}-${p.id}`, titulo: `Vence: ${p.nombre} · ${legajo.numero}`, dia: diaDe(p.vence),
+          descripcion: `${p.detalle}\n${p.norma}: ${p.url}\nPlazo general: confirmalo con tu abogado. Recordatorio de MV Tránsito.`,
+          avisarDiasAntes: p.restan > 60 ? [30, 7] : p.restan > 10 ? [7, 2] : [2, 1].filter((d) => d < p.restan).concat(0),
+        });
+        cont.querySelectorAll('[data-cal]').forEach((b) => b.addEventListener('click', () => {
+          const p = plazosDe(legajo).find((x) => x.id === b.dataset.cal);
+          alCalendario(`plazo-${p.id}-${legajo.numero}`.toLowerCase(), [eventoDePlazo(p)]);
+        }));
+        q('#btn-cal-todos')?.addEventListener('click', () => {
+          const vivos = plazosDe(legajo).filter((p) => p.estado !== 'cumplido' && p.restan >= 0);
+          alCalendario(`plazos-${legajo.numero}`.toLowerCase(), vivos.map(eventoDePlazo));
+        });
 
         // plazos
         q('[data-avise]')?.addEventListener('click', async () => {
-          await guardar(anotar(actualizarHecho(legajo, { avisoAseguradora: { ...legajo.hecho.avisoAseguradora, hecho: true, fecha: new Date().toISOString() } }), 'cliente', 'Aviso a la aseguradora'));
+          await aplicar((l) => anotar(actualizarHecho(l, { avisoAseguradora: { ...l.hecho.avisoAseguradora, hecho: true, fecha: new Date().toISOString() } }), actorActual(), 'Aviso a la aseguradora'));
+          toast('Anotado'); pintar();
+        });
+        q('[data-documentacion]')?.addEventListener('click', async (ev) => {
+          const hecho = ev.currentTarget.dataset.documentacion === 'si';
+          await aplicar((l) => marcarDocumentacion(l, hecho, actorActual()));
+          toast('Anotado'); pintar();
+        });
+        q('[data-respondio]')?.addEventListener('click', async (ev) => {
+          const respondio = ev.currentTarget.dataset.respondio === 'si';
+          await aplicar((l) => marcarRespuestaReclamo(l, respondio, actorActual()));
           toast('Anotado'); pintar();
         });
 
         // profesional
         q('#sel-estado')?.addEventListener('change', async (ev) => {
-          let l = cambiarEstado(legajo, ev.target.value, 'experto');
-          if (ev.target.value === 'reclamo' && !l.reclamo) l = { ...l, reclamo: { fecha: new Date().toISOString(), respondido: false } };
-          await guardar(l);
+          const nuevo = ev.target.value;
+          await aplicar((actual) => {
+            const l = cambiarEstado(actual, nuevo, 'experto');
+            return nuevo === 'reclamo' && !l.reclamo ? { ...l, reclamo: { fecha: new Date().toISOString(), respondido: false } } : l;
+          });
           toast(`Estado: ${ESTADO_POR_ID[legajo.estado].nombre}`);
           pintar();
         });
         q('#f-nota')?.addEventListener('submit', async (ev) => {
           ev.preventDefault();
           const d = leerFormulario(ev.currentTarget);
-          await guardar(agregarNotaExperto(legajo, estado.usuario?.nombre ?? 'Profesional', d.texto));
+          await aplicar((l) => agregarNotaExperto(l, estado.usuario?.nombre ?? 'Profesional', d.texto));
           toast('Nota guardada'); pintar();
         });
       }

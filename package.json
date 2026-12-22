@@ -1,6 +1,6 @@
 {
   "name": "mv-transito",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "MV Tránsito — asistente legal para siniestros de tránsito en Uruguay (web + Android)",
@@ -9,9 +9,15 @@
     "servir": "node scripts/servir.mjs",
     "e2e": "node scripts/e2e.mjs",
     "verificar": "npm test && npm run e2e",
-    "voz": "node scripts/exportar_guion_voz.mjs && python3 scripts/generar_voz.py",
+    "precache": "node scripts/precache.mjs",
+    "voz": "node scripts/exportar_guion_voz.mjs && python3 scripts/generar_voz.py && node scripts/precache.mjs",
+    "voz:guion": "node scripts/exportar_guion_voz.mjs && node scripts/guion_locucion.mjs",
+    "voz:importar": "python3 scripts/importar_locucion.py",
     "video": "node scripts/video.mjs",
-    "android": "bash scripts/android.sh"
+    "tiktok": "node scripts/tiktok.mjs",
+    "android": "bash scripts/android.sh",
+    "ios": "node scripts/precache.mjs && npx cap sync ios",
+    "iconos:ios": "node scripts/iconos_ios.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -21,6 +27,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
     "@capacitor/share": "^9.0.2"
   },
   "devDependencies": {

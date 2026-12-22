@@ -16,8 +16,8 @@
  },
  {
   "id": "kb_fotos",
-  "texto": "Sacá de más, que después no se puede volver atrás. Una panorámica del lugar, la posición final de los autos antes de moverlos, los daños de cerca y de lejos, la matrícula del otro, su licencia, su libreta y el comprobante del seguro. Y el entorno: carteles, semáforos, frenadas o pozos. Cada foto queda guardada en el legajo con fecha y ubicación.",
-  "hash": "bd98dd648ccd030c"
+  "texto": "Sacá de más, que después no se puede volver atrás. Primero, una panorámica del lugar. Después, cómo quedaron los autos, antes de moverlos. Los daños, de cerca y de lejos. La matrícula del otro, su licencia, su libreta y el comprobante del seguro. Y el entorno: carteles, semáforos, frenadas o pozos. Cada foto queda guardada en el legajo con la fecha, y con la ubicación si la sacás desde la app.",
+  "hash": "d47cda890d21fcb4"
  },
  {
   "id": "kb_datos_tercero",
@@ -31,8 +31,8 @@
  },
  {
   "id": "kb_policia_denuncia",
-  "texto": "En el momento, llamá al nueve once. Si no vino nadie, hacé la denuncia cuanto antes en la seccional de la zona, y pedí el número de novedad para anotarlo en el legajo. La denuncia en línea no sirve para siniestros de tránsito. El parte policial es uno de los documentos que te va a pedir la aseguradora.",
-  "hash": "293e21c26d834648"
+  "texto": "En el momento, llamá al nueve once. Si no vino nadie, hacé la denuncia cuanto antes en la seccional de la zona. Y pedí el número de novedad, para anotarlo en el legajo. La denuncia en línea no sirve para siniestros de tránsito. El parte policial es uno de los documentos que te va a pedir la aseguradora.",
+  "hash": "87a80f2e4b1ee0bd"
  },
  {
   "id": "kb_no_firmar",
@@ -45,9 +45,14 @@
   "hash": "e161ceaf5a194c58"
  },
  {
+  "id": "kb_auxilio_ruta",
+  "texto": "Si el vehículo no puede seguir, llamá al auxilio de tu seguro: lo tenés en Emergencia, con su teléfono. Si estás en una ruta nacional con peaje, hay auxilio mecánico gratuito para autos llamando al asterisco dos ocho ocho desde el celular. Y antes de que se lo lleven, sacale fotos donde quedó y anotá a dónde lo trasladan.",
+  "hash": "fca0e56f0e1a4a82"
+ },
+ {
   "id": "kb_deberes",
-  "texto": "Si estás involucrado, la ley te obliga a detenerte y quedarte hasta que llegue la autoridad, a socorrer a los lesionados, a señalizar, a no alterar las evidencias y a denunciar el hecho. Si te fuiste del lugar, no lo dejes pasar: hablá hoy mismo con el abogado.",
-  "hash": "4550008f765f6df7"
+  "texto": "Si estás involucrado, la ley te obliga a varias cosas. A detenerte, y quedarte hasta que llegue la autoridad. A socorrer a los lesionados. A señalizar. A no alterar las evidencias. Y a denunciar el hecho. Si te fuiste del lugar, no lo dejes pasar: hablá hoy mismo con el abogado.",
+  "hash": "3c0e8b126bb822ae"
  },
  {
   "id": "kb_alcohol",
@@ -136,8 +141,8 @@
  },
  {
   "id": "kb_pasajero",
-  "texto": "Como pasajero sos un tercero, así que tus lesiones están cubiertas por el seguro obligatorio del vehículo responsable, con algunas exclusiones. Guardá la matrícula o el número de coche, el boleto o la captura del viaje, la hora y el lugar, y hacete ver por un médico el mismo día. El abogado te dice contra quién conviene reclamar.",
-  "hash": "21357cd2adb5f243"
+  "texto": "Como pasajero, sos un tercero. Así que tus lesiones las cubre el seguro obligatorio del vehículo responsable, con algunas exclusiones. Guardá la matrícula o el número de coche, el boleto o la captura del viaje, la hora y el lugar. Y hacete ver por un médico el mismo día. El abogado te dice contra quién conviene reclamar.",
+  "hash": "3ca2d7838f4ac40d"
  },
  {
   "id": "kb_peaton_ciclista",
@@ -166,13 +171,13 @@
  },
  {
   "id": "kb_cadena",
-  "texto": "Con tres o más vehículos, lo importante es reconstruir el orden de los impactos. Sacá fotos de todos los vehículos en su posición y tomá los datos y el seguro de cada conductor, no solo del que te tocó. Anotá cuántos golpes sentiste y en qué orden. Y no firmes nada con ninguna aseguradora hasta hablar con el abogado.",
-  "hash": "cdd9df12e1813ae9"
+  "texto": "Con tres o más vehículos, lo importante es reconstruir el orden de los impactos. Sacá fotos de todos los vehículos en su posición. Y tomá los datos y el seguro de cada conductor, no solo del que te tocó. Anotá cuántos golpes sentiste y en qué orden. Y no firmes nada con ninguna aseguradora hasta hablar con el abogado.",
+  "hash": "18d812e05d668814"
  },
  {
   "id": "kb_abogado_cuando",
-  "texto": "Conviene hablar con el abogado si hay lesionados, si te citó la policía o la fiscalía, si el otro no tiene seguro o discute la responsabilidad, si la aseguradora rechazó o te hizo una oferta, o si te piden firmar algo. Desde el legajo le podés enviar el resumen del caso con un toque.",
-  "hash": "3f3ac8273468f9a6"
+  "texto": "Conviene hablar con el abogado en estos casos. Si hay lesionados. Si te citó la policía o la fiscalía. Si el otro no tiene seguro, o discute la responsabilidad. Si la aseguradora rechazó el reclamo, o te hizo una oferta. O si te piden que firmes algo. Desde el legajo le mandás el resumen del caso con un toque.",
+  "hash": "5e58d4a31f8c6a51"
  },
  {
   "id": "kb_honorarios",
@@ -186,8 +191,8 @@
  },
  {
   "id": "kb_escribano_otros",
-  "texto": "Además de las actas, el escribano interviene en la certificación de firmas de un acuerdo, en cartas poder si otra persona va a hacer trámites por vos, y en los títulos del vehículo cuando hay destrucción total o una compraventa. Qué corresponde en tu caso lo conversás con él.",
-  "hash": "09de09fb68cc084c"
+  "texto": "Además de las actas, el escribano interviene en otras cosas. Certifica las firmas de un acuerdo. Hace cartas poder, si otra persona va a hacer trámites por vos. Y se ocupa de los títulos del vehículo, cuando hay destrucción total o una compraventa. Qué corresponde en tu caso, lo conversás con él.",
+  "hash": "ae590da61fe560f2"
  },
  {
   "id": "kb_sello_integridad",
@@ -201,8 +206,8 @@
  },
  {
   "id": "kb_que_es",
-  "texto": "Soy Vera, la asistente de MV Tránsito. Soy un programa, no una persona. Te ayudo a saber qué hacer en el momento de un siniestro, a armar un legajo con fotos, datos y plazos, y a llegar al abogado y al escribano con el caso ordenado. Te doy orientación general: las decisiones de tu caso las tomás con el profesional.",
-  "hash": "0324dd178472eeb7"
+  "texto": "Soy Vera, la asistente de MV Tránsito. Soy un programa, no una persona. Te ayudo a saber qué hacer en el momento de un siniestro. A armar un legajo con fotos, datos y plazos. Y a llegar al abogado y al escribano con el caso ordenado. Te doy orientación general: las decisiones de tu caso las tomás con el profesional.",
+  "hash": "1625c12e2a360c4f"
  },
  {
   "id": "kb_directorio",
@@ -231,8 +236,8 @@
  },
  {
   "id": "paso_fotos",
-  "texto": "Ahora las fotos, antes de mover nada. Te marco cuáles sacar. Cada una queda guardada con fecha, ubicación y sello de integridad.",
-  "hash": "ac0f21dfa3994936"
+  "texto": "Ahora las fotos, antes de mover nada. Te marco cuáles sacar. Cada una queda guardada con la fecha y un sello de integridad.",
+  "hash": "0f78b6e308315c3d"
  },
  {
   "id": "paso_tercero",
@@ -305,6 +310,11 @@
   "hash": "d7c719686f3444ce"
  },
  {
+  "id": "frase_detecte",
+  "texto": "Detecté estos datos. ¿Los anoto en el legajo, como datos del otro vehículo?",
+  "hash": "5f37b9c09147be17"
+ },
+ {
   "id": "frase_escucho",
   "texto": "Te escucho.",
   "hash": "9d8ee4599dadd4e6"
@@ -320,6 +330,12 @@
   "texto": "Entrás con tu cuenta de Gmail y cargás una sola vez tu auto y tu seguro: marca, modelo, año, matrícula y póliza. Quedan listos para cuando los necesites.",
   "soloVideo": true,
   "hash": "c58035042a4b0026"
+ },
+ {
+  "id": "video_emergencia",
+  "texto": "Lo urgente queda a un toque: el nueve once, la central de siniestros de tu seguro, la grúa, y un aviso con tu ubicación para quien vos elijas.",
+  "soloVideo": true,
+  "hash": "bc3f5bf3d41b1c6a"
  },
  {
   "id": "video_guia",
@@ -341,9 +357,9 @@
  },
  {
   "id": "video_plazos",
-  "texto": "En cada legajo ves tus plazos con la fecha límite, para que no se te venza ninguno.",
+  "texto": "En cada legajo ves tus plazos con la fecha límite, y los pasás al calendario del teléfono para que no se te venza ninguno.",
   "soloVideo": true,
-  "hash": "3bc8d3854d5de5d0"
+  "hash": "205b9ebd39d7ede4"
  },
  {
   "id": "video_profesionales",

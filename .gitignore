@@ -6,6 +6,8 @@ node_modules/
 
 # Herramientas de generación: se rehacen con npm run voz / video / e2e
 scripts/.video_audio/
+scripts/.tiktok_audio/
+marketing/tiktok/videos/
 scripts/.capturas/
 __pycache__/
 

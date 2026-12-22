@@ -1,6 +1,6 @@
 {
-  "abogado": { "nombre": "Mateo Pacheco", "titulo": "Abogado", "whatsapp": "", "mail": "", "matricula": "", "horario": "" },
-  "escribano": { "nombre": "Maximiliano Piñero", "titulo": "Escribano", "whatsapp": "", "mail": "", "matricula": "", "horario": "" },
+  "abogado": {"nombre": "Mateo Pacheco", "titulo": "Abogado", "whatsapp": "+598 98 508 418", "mail": "", "matricula": "", "horario": ""},
+  "escribano": {"nombre": "Maximiliano Piñero", "titulo": "Escribano", "whatsapp": "+598 99 929 999", "mail": "Esc.MaximilianoPinero@gmail.com", "matricula": "", "horario": ""},
   "googleClientId": "",
   "iaActiva": false
 }

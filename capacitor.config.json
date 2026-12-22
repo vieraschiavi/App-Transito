@@ -2,6 +2,15 @@
   "appId": "uy.mv.transito",
   "appName": "MV Tránsito",
   "webDir": "web/app",
-  "android": { "allowMixedContent": false },
-  "server": { "androidScheme": "https" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "backgroundColor": "#0a1a2f"
+  }
 }

@@ -6,7 +6,15 @@ demora). Acá se sintetiza cada frase fija UNA vez y se distribuye como MP3: al 
 instante. Motor: Piper (offline, MIT) con la voz `es_AR-daniela-high`, la misma rioplatense que usa
 el material de MV Kobra AI.
 
-Solo regraba lo que cambió: compara la huella del texto con la del manifiesto.
+Solo regraba lo que cambió: compara la huella del texto y los ajustes de la voz con los del manifiesto.
+Una frase grabada por una persona (`npm run voz:importar`) no se pisa con la voz sintética mientras
+su texto siga igual; si el texto cambia, se avisa que hay que regrabarla y mientras tanto suena Piper.
+
+Cómo se busca que suene natural y no "leído":
+  - ritmo un poco más lento que el de lectura (length_scale) y más variación en la duración de los
+    sonidos (noise_w): menos regular, menos de máquina;
+  - pausas reales entre oraciones; las respuestas se escriben en oraciones cortas, como se habla;
+  - sin silencio al principio (la frase arranca apenas se toca) y volumen parejo entre todas.
 
 Requisitos (herramientas de generación, no dependencias de la app):
     pip install piper-tts        y ffmpeg en el PATH
@@ -17,20 +25,26 @@ Uso:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
 import tempfile
-import wave
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-AUDIO = RAIZ / "web" / "app" / "audio"
-VIDEO_AUDIO = RAIZ / "scripts" / ".video_audio"   # narración del video: no viaja en la app
+AUDIO = Path(os.environ.get("MVT_AUDIO_DIR", RAIZ / "web" / "app" / "audio"))
+VIDEO_AUDIO = Path(os.environ.get("MVT_VIDEO_AUDIO_DIR", RAIZ / "scripts" / ".video_audio"))   # narración del video: no viaja en la app
 VOZ = "es_AR-daniela-high"
 VOCES = Path(os.environ.get("PIPER_VOICES_DIR", Path(tempfile.gettempdir()) / "piper_voices"))
-SILENCIO_ENTRE_FRASES = "0.28"
+# Ajustes de la voz. Si cambian, se regraban todas las frases sintéticas (no las de una persona).
+AJUSTES = {"length_scale": "1.08", "noise_scale": "0.667", "noise_w": "0.9", "sentence_silence": "0.42"}
+MOTOR = f"piper:{VOZ}:" + ":".join(f"{k}={v}" for k, v in AJUSTES.items())
+# Arranque sin silencio (se dejan 15 ms para no cortar la primera consonante), graves de más afuera,
+# volumen parejo y un respiro mínimo al final para que no corte seco.
+FILTRO = ("silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.015,"
+          "highpass=f=70,loudnorm=I=-17:TP=-1.5:LRA=11,apad=pad_dur=0.12")
 
 
 def sintetizar(texto: str, destino_mp3: Path) -> float:
@@ -42,18 +56,26 @@ def sintetizar(texto: str, destino_mp3: Path) -> float:
         wav = Path(tmp) / "f.wav"
         subprocess.run(
             [sys.executable, "-m", "piper", "-m", str(modelo), "-f", str(wav),
-             "--sentence-silence", SILENCIO_ENTRE_FRASES],
+             "--length-scale", AJUSTES["length_scale"], "--noise-scale", AJUSTES["noise_scale"],
+             "--noise-w-scale", AJUSTES["noise_w"], "--sentence-silence", AJUSTES["sentence_silence"]],
             input=texto.encode("utf-8"), check=True, capture_output=True)
-        with wave.open(str(wav)) as w:
-            segundos = w.getnframes() / w.getframerate()
         destino_mp3.parent.mkdir(parents=True, exist_ok=True)
-        # Volumen parejo entre frases y un respiro mínimo al final para que no corte seco.
         subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav),
-             "-af", "loudnorm=I=-17:TP=-1.5:LRA=11,apad=pad_dur=0.12",
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", FILTRO,
              "-ac", "1", "-ar", "22050", "-b:a", "48k", str(destino_mp3)],
             check=True)
-    return round(segundos + 0.12, 2)
+    return duracion(destino_mp3)
+
+
+def duracion(archivo: Path) -> float:
+    salida = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(archivo)],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    return round(float(salida), 2)
+
+
+def huella_archivo(archivo: Path) -> str:
+    """Huella del MP3: va en la dirección del audio, así una frase regrabada nunca suena con la copia vieja."""
+    return hashlib.sha256(archivo.read_bytes()).hexdigest()[:16]
 
 
 def main() -> None:
@@ -69,11 +91,17 @@ def main() -> None:
         es_video = item.get("soloVideo")
         carpeta, man = (VIDEO_AUDIO, man_video) if es_video else (AUDIO, manifiesto)
         mp3 = carpeta / f"{item['id']}.mp3"
-        previo = man.get(item["id"])
-        if not todo and previo and previo.get("hash") == item["hash"] and mp3.exists():
+        previo = man.get(item["id"]) or {}
+        mismo_texto = previo.get("hash") == item["hash"] and mp3.exists()
+        if previo.get("fuente") == "locucion":
+            if mismo_texto:
+                continue   # grabada por una persona: no se toca
+            print(f"  ⚠ {item['id']}: cambió el texto y la grabación de la locución quedó vieja. "
+                  f"Suena la voz sintética hasta que se regrabe.")
+        elif not todo and mismo_texto and previo.get("motor") == MOTOR:
             continue
         seg = sintetizar(item["texto"], mp3)
-        man[item["id"]] = {"hash": item["hash"], "seg": seg}
+        man[item["id"]] = {"hash": item["hash"], "seg": seg, "archivo": huella_archivo(mp3), "fuente": "sintetica", "motor": MOTOR}
         nuevos += 1
         print(f"  {item['id']}  {seg:.1f}s")
 

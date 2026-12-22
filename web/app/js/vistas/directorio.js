@@ -1,5 +1,5 @@
 import { html, icono } from '../ui.js';
-import { EMERGENCIAS, ORGANISMOS, ASEGURADORAS, FECHA_DIRECTORIO } from '../../core/directorio.js';
+import { EMERGENCIAS, EN_RUTA, ORGANISMOS, ASEGURADORAS, FECHA_DIRECTORIO } from '../../core/directorio.js';
 import { enlaceTel } from '../../core/enlaces.js';
 import { fechaCorta, normalizar } from '../../core/texto.js';
 import { estado } from '../estado.js';
@@ -41,6 +41,12 @@ export async function vista() {
       ${otras.map((e) => html`<a class="item" href="${enlaceTel(e.telefono)}">
         <span class="ic" style="background:var(--rojo-suave);color:var(--rojo);font-weight:800">${e.telefono}</span>
         <span class="cuerpo"><b>${e.nombre}</b><small style="white-space:normal">${e.para}${e.aviso ? ` ${e.aviso}` : ''}</small></span></a>`)}
+    </div></div>
+
+    <div class="seccion"><h2>En ruta nacional</h2><div class="lista">
+      ${EN_RUTA.map((r) => html`<a class="item" href="${enlaceTel(r.telefono)}">
+        <span class="ic" style="background:var(--amber-suave);color:#8a5800;font-weight:800;font-size:13px">${r.telefono}</span>
+        <span class="cuerpo"><b>${r.nombre}</b><small style="white-space:normal">${r.para} ${r.aviso}</small></span></a>`)}
     </div></div>
 
     <div class="seccion"><h2>Aseguradoras de automóviles</h2>

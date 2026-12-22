@@ -1,250 +1,450 @@
 {
  "frase_anotado": {
   "hash": "d7c719686f3444ce",
-  "seg": 1.72
+  "seg": 1.88,
+  "archivo": "0591fc36c5539002",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
+ },
+ "frase_detecte": {
+  "hash": "5f37b9c09147be17",
+  "seg": 4.68,
+  "archivo": "477d1e3e270208f3",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "frase_escucho": {
   "hash": "9d8ee4599dadd4e6",
-  "seg": 0.71
+  "seg": 0.86,
+  "archivo": "650340010d9b30ca",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "frase_gracias": {
   "hash": "f6437834188a4bca",
-  "seg": 2.64
+  "seg": 2.74,
+  "archivo": "63a9ec713904ee5e",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "frase_no_se": {
   "hash": "55fb6a7740cb12d0",
-  "seg": 8.97
+  "seg": 9.51,
+  "archivo": "8ba024907f3cf2ab",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "frase_saludo": {
   "hash": "5e866f2496f25e48",
-  "seg": 9.06
+  "seg": 9.74,
+  "archivo": "faabeecea76cb9d3",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_abogado_cuando": {
-  "hash": "3f3ac8273468f9a6",
-  "seg": 14.2
+  "hash": "5e58d4a31f8c6a51",
+  "seg": 19.04,
+  "archivo": "85dce7cdb94385e2",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_alcohol": {
   "hash": "59bd5def37b288a2",
-  "seg": 18.42
+  "seg": 19.46,
+  "archivo": "fab5b005c982dc67",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_animal": {
   "hash": "6c3c919f251eb8cd",
-  "seg": 17.43
+  "seg": 18.65,
+  "archivo": "7a4f15afd07eb722",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_atencion_medica": {
   "hash": "a5208e6690189b99",
-  "seg": 14.4
+  "seg": 15.07,
+  "archivo": "d4153b6e766a4a5f",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
+ },
+ "kb_auxilio_ruta": {
+  "hash": "fca0e56f0e1a4a82",
+  "seg": 17.21,
+  "archivo": "195d86dceb581527",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_aviso_seguro": {
   "hash": "ca7ef13fa69778d6",
-  "seg": 17.87
+  "seg": 18.96,
+  "archivo": "45cca5e7cc888877",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_balizas": {
   "hash": "e161ceaf5a194c58",
-  "seg": 11.09
+  "seg": 12.12,
+  "archivo": "d058a4c9afd8ba49",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_cadena": {
-  "hash": "cdd9df12e1813ae9",
-  "seg": 16.34
+  "hash": "18d812e05d668814",
+  "seg": 18.1,
+  "archivo": "f28f500847887497",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_culpa": {
   "hash": "1a99a60f6d89a5dd",
-  "seg": 16.6
+  "seg": 18.05,
+  "archivo": "c462890826183461",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_danos_materiales": {
   "hash": "dddf15cafb96a95d",
-  "seg": 18.52
+  "seg": 19.67,
+  "archivo": "9204fa4aea56e425",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_datos_tercero": {
   "hash": "bb2f478170f8b6a8",
-  "seg": 14.7
+  "seg": 15.6,
+  "archivo": "ef0191e1cd0e8fa9",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_deberes": {
-  "hash": "4550008f765f6df7",
-  "seg": 13.11
+  "hash": "3c0e8b126bb822ae",
+  "seg": 17.5,
+  "archivo": "b822295bbb710ac7",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_directorio": {
   "hash": "81788d8695951c25",
-  "seg": 9.46
+  "seg": 10.03,
+  "archivo": "0f402834a439a2fd",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_documentos": {
   "hash": "b8e406d54dde63bd",
-  "seg": 13.38
+  "seg": 14.08,
+  "archivo": "4733f204f6b8c617",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_emergencia_heridos": {
   "hash": "8b427d4a4373b6fc",
-  "seg": 14.81
+  "seg": 16.17,
+  "archivo": "d863df1a954f485b",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_escribano_acta": {
   "hash": "856c082c701fc7b2",
-  "seg": 18.05
+  "seg": 18.96,
+  "archivo": "2d62598fefe472c2",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_escribano_otros": {
-  "hash": "09de09fb68cc084c",
-  "seg": 13.23
+  "hash": "ae590da61fe560f2",
+  "seg": 17.06,
+  "archivo": "08c4dfaf4e24283c",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_estacionado": {
   "hash": "d4cba784ee970427",
-  "seg": 15.72
+  "seg": 16.35,
+  "archivo": "f3eb450f5b431be3",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_fotos": {
-  "hash": "bd98dd648ccd030c",
-  "seg": 18.61
+  "hash": "d47cda890d21fcb4",
+  "seg": 23.75,
+  "archivo": "e0e155ad635a10ff",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_honorarios": {
   "hash": "d7c2e4d92ac2b738",
-  "seg": 13.22
+  "seg": 14.03,
+  "archivo": "5fba726d7f96c914",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_monto": {
   "hash": "7de2504e45ffa615",
-  "seg": 16.32
+  "seg": 17.29,
+  "archivo": "ba046744e14bc523",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_moto": {
   "hash": "b0a9260f0e29ccf8",
-  "seg": 18.65
+  "seg": 20.19,
+  "archivo": "6a42b41a304b86ab",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_mover_vehiculos": {
   "hash": "ab0c6c3a63543fc1",
-  "seg": 13.17
+  "seg": 14.18,
+  "archivo": "254d6157d0db207e",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_multa_sin_soa": {
   "hash": "66881470396ec2cb",
-  "seg": 8.93
+  "seg": 9.61,
+  "archivo": "d54b88194fed1161",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_no_firmar": {
   "hash": "5aca178d8562eeb1",
-  "seg": 20.74
+  "seg": 21.73,
+  "archivo": "ea31db716e36965c",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_oferta": {
   "hash": "514a57d26a2c2d2f",
-  "seg": 14.01
+  "seg": 14.71,
+  "archivo": "7da0835df39d1cb2",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_pasajero": {
-  "hash": "21357cd2adb5f243",
-  "seg": 16.76
+  "hash": "3ca2d7838f4ac40d",
+  "seg": 18.1,
+  "archivo": "88af8ac7ed35bb33",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_peaton_ciclista": {
   "hash": "41a0dad753115be5",
-  "seg": 15.83
+  "seg": 16.8,
+  "archivo": "e12b7d810550c728",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_penal": {
   "hash": "4010555cd036ab29",
-  "seg": 14.24
+  "seg": 14.89,
+  "archivo": "c30319900bc48841",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_plazos": {
   "hash": "596f40bb7e957807",
-  "seg": 20.9
+  "seg": 22.67,
+  "archivo": "4a59306a52666173",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_policia_denuncia": {
-  "hash": "293e21c26d834648",
-  "seg": 15.01
+  "hash": "87a80f2e4b1ee0bd",
+  "seg": 16.95,
+  "archivo": "cb5137f228f8daab",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_pozo_obra": {
   "hash": "cfde015ce68616cc",
-  "seg": 16.55
+  "seg": 17.63,
+  "archivo": "2e5dee1d848b58ae",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_primeros_pasos": {
   "hash": "992707cb90dc7bae",
-  "seg": 22.87
+  "seg": 24.79,
+  "archivo": "975e940b08770802",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_privacidad": {
   "hash": "6b4670c7ca8d850d",
-  "seg": 11.42
+  "seg": 12.3,
+  "archivo": "9af40a067ca58b01",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_que_es": {
-  "hash": "0324dd178472eeb7",
-  "seg": 17.24
+  "hash": "1625c12e2a360c4f",
+  "seg": 19.04,
+  "archivo": "1f9defdb2b8c5635",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_reparar": {
   "hash": "c4738f75d5268652",
-  "seg": 16.12
+  "seg": 17.61,
+  "archivo": "65df97d17b7caf48",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_respuesta_aseguradora": {
   "hash": "68f41e429bbeff5a",
-  "seg": 14.15
+  "seg": 15.49,
+  "archivo": "e7b88628da99c8be",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_sello_integridad": {
   "hash": "6c09f8fe1d019910",
-  "seg": 16.75
+  "seg": 17.55,
+  "archivo": "8f9da1b983246b79",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_sin_seguro_fuga": {
   "hash": "a0e6f105088ef421",
-  "seg": 19.7
+  "seg": 20.92,
+  "archivo": "84696cee8e6b5f24",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_soa_excluidos": {
   "hash": "caa77258ca5a02b0",
-  "seg": 15.65
+  "seg": 16.22,
+  "archivo": "8557d08b3846cbd4",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_soa_que_es": {
   "hash": "41b58b3c87000e09",
-  "seg": 15.9
+  "seg": 17.01,
+  "archivo": "8cf4edc7f6baa8b7",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_soa_reclamo": {
   "hash": "1fb54e4ede26ac24",
-  "seg": 18.83
+  "seg": 20.3,
+  "archivo": "b8a08922fa3d67ef",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "kb_testigos": {
   "hash": "946c9016affe27d6",
-  "seg": 13.23
+  "seg": 14.16,
+  "archivo": "7ca6d204792561ea",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_cierre": {
   "hash": "238f1faff3fa9bcf",
-  "seg": 6.91
+  "seg": 7.42,
+  "archivo": "71f1298e2399b8c3",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_cuidado": {
   "hash": "4872e45ff5835643",
-  "seg": 9.09
+  "seg": 9.72,
+  "archivo": "e26ceb13c12d92b3",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_fotos": {
-  "hash": "ac0f21dfa3994936",
-  "seg": 7.15
+  "hash": "0f78b6e308315c3d",
+  "seg": 7.34,
+  "archivo": "1d57fbdbb5b694ca",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_fotos_listas": {
   "hash": "26c5c60a7d14846d",
-  "seg": 3.67
+  "seg": 4.08,
+  "archivo": "ae81fde1346de247",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_heridos": {
   "hash": "165f864609473e75",
-  "seg": 4.48
+  "seg": 5.04,
+  "archivo": "d436a3e4f14bbbdd",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_heridos_no": {
   "hash": "dd624a1061956c11",
-  "seg": 6.07
+  "seg": 6.4,
+  "archivo": "c94743276ddfd4b0",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_heridos_si": {
   "hash": "aca01267b4c3d0a8",
-  "seg": 6.44
+  "seg": 6.9,
+  "archivo": "63e0a99fc2f99f76",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_lugar": {
   "hash": "42f24ec0b80fbbc8",
-  "seg": 4.96
+  "seg": 5.36,
+  "archivo": "a771cd1f4a22a204",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_policia": {
   "hash": "bd2f5c11d41214bb",
-  "seg": 7.66
+  "seg": 8.31,
+  "archivo": "0e53016a49cc2f7e",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_policia_no": {
   "hash": "2fb88c95d8c7db84",
-  "seg": 5.9
+  "seg": 6.11,
+  "archivo": "33f312e8b4adc99f",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_relato": {
   "hash": "39c0c363063b3ec9",
-  "seg": 6.84
+  "seg": 7.16,
+  "archivo": "12283bed6d22aa83",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_seguridad": {
   "hash": "d4dfaa7c10945df2",
-  "seg": 8.12
+  "seg": 8.7,
+  "archivo": "27898624b56c127b",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_tercero": {
   "hash": "4a30456bad25f70c",
-  "seg": 6.32
+  "seg": 6.79,
+  "archivo": "c0dde0b6e7d68d17",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_testigos": {
   "hash": "e2a79b2ffeec374b",
-  "seg": 5.67
+  "seg": 6.27,
+  "archivo": "8c016f240472f45c",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  },
  "paso_tipo": {
   "hash": "731746f763f0db9e",
-  "seg": 4.08
+  "seg": 4.36,
+  "archivo": "0da8733e02134dcd",
+  "fuente": "sintetica",
+  "motor": "piper:es_AR-daniela-high:length_scale=1.08:noise_scale=0.667:noise_w=0.9:sentence_silence=0.42"
  }
 }

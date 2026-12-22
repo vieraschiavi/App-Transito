@@ -26,8 +26,8 @@ export const PASOS = Object.freeze([
   },
   {
     id: 'fotos', titulo: 'Fotos', kb: 'fotos',
-    dice: '**Fotos antes de mover nada** (si no hay heridos y son solo daños, después despejás). Te marco cuáles sacar; cada una queda con fecha, ubicación y sello.',
-    voz: 'Ahora las fotos, antes de mover nada. Te marco cuáles sacar. Cada una queda guardada con fecha, ubicación y sello de integridad.',
+    dice: '**Fotos antes de mover nada** (si no hay heridos y son solo daños, después despejás). Te marco cuáles sacar; cada una queda con fecha y sello, y con la ubicación si la sacás con la cámara.',
+    voz: 'Ahora las fotos, antes de mover nada. Te marco cuáles sacar. Cada una queda guardada con la fecha y un sello de integridad.',
   },
   {
     id: 'tercero', titulo: 'Datos del otro', kb: 'datos_tercero',

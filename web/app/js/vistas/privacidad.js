@@ -10,16 +10,20 @@ export async function vista() {
 
     <div class="seccion"><h2>Qué guarda la app</h2><div class="tarjeta"><ul class="chico" style="margin:0;padding-left:20px">
       <li>Tu nombre y tu Gmail, para identificar tus legajos.</li>
+      <li>Tu celular, tu contacto de confianza, el vencimiento de tu libreta y el teléfono de tu emergencia médica, si los cargás en Mis datos.</li>
       <li>Tus vehículos y sus seguros.</li>
       <li>Cada legajo: fecha, lugar y ubicación, relato, fotos, datos del otro conductor y de testigos, y la bitácora.</li>
     </ul></div></div>
 
-    <div class="seccion"><h2>Dónde se guarda</h2><div class="tarjeta"><p class="chico">En el almacenamiento de este dispositivo. Esta versión no sube tus legajos a ningún servidor. Si desinstalás la app o borrás los datos del navegador, se pierden: exportá lo que quieras conservar.</p></div></div>
+    <div class="seccion"><h2>Dónde se guarda</h2><div class="tarjeta"><p class="chico">En el almacenamiento de este dispositivo, separado por cuenta: quien entre con otro mail en este mismo equipo no ve tus legajos, y la demo usa un espacio aparte. Esta versión no sube tus legajos a ningún servidor. Si desinstalás la app o borrás los datos del navegador, se pierden: exportá lo que quieras conservar.</p></div></div>
 
     <div class="seccion"><h2>Cuándo salen de tu dispositivo</h2><div class="tarjeta"><ul class="chico" style="margin:0;padding-left:20px">
       <li>Cuando enviás un legajo al abogado o al escribano por WhatsApp o mail: viaja por esos servicios, con sus propias condiciones.</li>
       <li>Cuando exportás un legajo: el archivo queda donde vos lo guardes.</li>
-      <li>Si se activa la IA en línea: tu pregunta, y solo tu pregunta con el tipo de caso, viaja al servidor para generar la respuesta. No se envían fotos ni datos de terceros.</li>
+      <li>Cuando avisás a tu contacto de confianza o compartís tu ubicación: el mensaje con el enlace al mapa viaja por WhatsApp o por la app que elijas. La ubicación se lee solo en ese momento y no se guarda fuera del legajo.</li>
+      <li>Cuando mostrás o enviás tu tarjeta de datos al otro conductor: lleva tu nombre, tu celular, el vehículo y el seguro. No lleva tu cédula ni tu mail.</li>
+      <li>Cuando abrís “Cerca tuyo”: se abre el mapa de tu teléfono con una búsqueda; la app no le pasa ningún dato tuyo.</li>
+      <li>Si se activa la IA en línea: viajan al servidor tu pregunta, el tipo de caso y lo que Vera ya te había contestado de su base. No viajan tus mensajes anteriores ni las fotos, y una pregunta en la que la app detecta una matrícula, un teléfono, una cédula o un mail no se envía: se contesta con la base del teléfono.</li>
     </ul></div></div>
 
     <div class="seccion"><h2>Datos de otras personas</h2><div class="tarjeta"><p class="chico">En un legajo cargás datos del otro conductor, de testigos y a veces de lesiones. Son datos personales —y los de salud, sensibles— protegidos por la Ley 18.331. Usalos solo para el reclamo y compartilos solo con tu aseguradora y tus profesionales.</p></div></div>

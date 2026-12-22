@@ -17,7 +17,7 @@ import { PLAZOS, DIAS_HABILES_RESPUESTA_SOA } from '../web/app/core/plazos.js';
 import { EMERGENCIAS } from '../web/app/core/directorio.js';
 
 export const MODELO = 'claude-opus-5-5';
-export const LIMITES = Object.freeze({ pregunta: 600, mensaje: 1200, historial: 6, porMinuto: 12, cuerpoBytes: 16000 });
+export const LIMITES = Object.freeze({ pregunta: 600, mensaje: 1200, historial: 6, porMinuto: 12, porDia: 600, cuerpoBytes: 16000, tokensRespuesta: 1500 });
 const ORIGENES_APP = ['https://localhost', 'capacitor://localhost', 'http://localhost:8787'];
 
 /** Todo lo que Vera sabe, en un solo texto estable (así el servidor de IA lo guarda en caché). */
@@ -123,14 +123,43 @@ export function crearTope(porMinuto = LIMITES.porMinuto, ahora = () => Date.now(
   };
 }
 
+/** Tope total por día de esta instancia: acota el gasto aunque los pedidos vengan de muchos orígenes. */
+export function crearTopeDiario(porDia = LIMITES.porDia, ahora = () => Date.now()) {
+  let dia = '';
+  let cuenta = 0;
+  return () => {
+    const hoy = new Date(ahora()).toISOString().slice(0, 10);
+    if (hoy !== dia) { dia = hoy; cuenta = 0; }
+    if (cuenta >= porDia) return false;
+    cuenta += 1;
+    return true;
+  };
+}
+
+// Un navegador manda siempre la cabecera Origin en un POST, también desde el mismo sitio. Un pedido
+// sin ella viene de un programa suelto (curl, un script): no es la app, y no se le presta la clave.
 function origenPermitido(origen, propio, extra) {
-  if (!origen) return true; // mismo origen o pedido sin navegador
+  if (!origen) return false;
   return origen === propio || ORIGENES_APP.includes(origen) || extra.includes(origen);
 }
 
+/** La dirección de quien pide, según la plataforma. Lo que manda el cliente en x-forwarded-for va último. */
+function quienPide(req) {
+  const h = req.headers;
+  const dato = h['x-vercel-forwarded-for'] ?? h['x-real-ip'] ?? h['x-forwarded-for'] ?? req.socket?.remoteAddress ?? 'desconocido';
+  return String(dato).split(',')[0].trim();
+}
+
 async function leerCuerpo(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body);
+  // La plataforma puede entregar el cuerpo ya leído: el tope de tamaño vale igual.
+  if (req.body && typeof req.body === 'object') {
+    if (JSON.stringify(req.body).length > LIMITES.cuerpoBytes) throw new Error('cuerpo demasiado grande');
+    return req.body;
+  }
+  if (typeof req.body === 'string') {
+    if (req.body.length > LIMITES.cuerpoBytes) throw new Error('cuerpo demasiado grande');
+    return JSON.parse(req.body);
+  }
   let crudo = '';
   for await (const trozo of req) {
     crudo += trozo;
@@ -143,7 +172,9 @@ async function leerCuerpo(req) {
  * Crea el manejador. Las dependencias se pasan por parámetro para poder probarlo sin red:
  * `cliente` es un cliente de Anthropic (o un doble de prueba) y `tope` el limitador.
  */
-export function crearManejador({ cliente = null, tope = crearTope(), entorno = process.env } = {}) {
+export function crearManejador({ cliente = null, tope = crearTope(), topeDiario = null, entorno = process.env } = {}) {
+  const porDia = Number(entorno.MVT_IA_TOPE_DIARIO);
+  const quedaHoy = topeDiario ?? crearTopeDiario(Number.isFinite(porDia) && porDia > 0 ? porDia : LIMITES.porDia);
   const sistema = [{ type: 'text', text: `${INSTRUCCIONES}\n\n${contextoBase()}`, cache_control: { type: 'ephemeral' } }];
   const extra = (entorno.MVT_ORIGENES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -161,21 +192,22 @@ export function crearManejador({ cliente = null, tope = crearTope(), entorno = p
     }
     if (req.method !== 'POST') return responder(405, { error: 'solo_post' });
 
-    const quien = String(req.headers['x-forwarded-for'] ?? req.socket?.remoteAddress ?? 'desconocido').split(',')[0].trim();
-    if (!tope(quien)) { res.setHeader('retry-after', '60'); return responder(429, { error: 'demasiados_pedidos' }); }
+    if (!tope(quienPide(req))) { res.setHeader('retry-after', '60'); return responder(429, { error: 'demasiados_pedidos' }); }
 
     let cuerpo;
     try { cuerpo = await leerCuerpo(req); } catch { return responder(400, { error: 'json_invalido' }); }
     const v = validar(cuerpo);
     if (!v.ok) return responder(400, { error: 'pedido_invalido', detalle: v.error });
 
-    const ia = cliente ?? (entorno.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: entorno.ANTHROPIC_API_KEY, timeout: 18000, maxRetries: 1 }) : null);
+    // Sin reintentos: la app espera 20 segundos y después contesta con su base; un reintento llegaría tarde.
+    const ia = cliente ?? (entorno.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: entorno.ANTHROPIC_API_KEY, timeout: 18000, maxRetries: 0 }) : null);
     if (!ia) return responder(503, { error: 'ia_no_configurada' });
+    if (!quedaHoy()) { res.setHeader('retry-after', '3600'); return responder(429, { error: 'tope_diario' }); }
 
     try {
       const respuesta = await ia.beta.messages.create({
         model: MODELO,
-        max_tokens: 4000,
+        max_tokens: LIMITES.tokensRespuesta,
         // Si un filtro de seguridad rechaza el pedido, el servidor lo reintenta solo en el modelo de respaldo.
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
