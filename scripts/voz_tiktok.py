@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """MV Tránsito · narración de los videos de TikTok con la voz de Vera.
 
-Misma voz y mismo filtro que la app (generar_voz.py), un poco más rápida: en un video corto el ritmo de la
-app (pensado para alguien que acaba de chocar) se siente lento. Lee un JSON con [{"id", "texto"}] y deja
+Misma voz y mismo filtro que la app (generar_voz.py, con el motor que diga MVT_VOZ_MOTOR), un poco más
+rápida: en un video corto el ritmo de la app (pensado para alguien que acaba de chocar) se siente lento. Lee un JSON con [{"id", "texto"}] y deja
 <id>.mp3 en la carpeta de salida, más manifest.json con la duración de cada uno. Lo que no cambió no se
 vuelve a sintetizar.
 
@@ -18,8 +18,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generar_voz as gv  # noqa: E402  (misma voz, mismo filtro)
 
-AJUSTES = {**gv.AJUSTES, "length_scale": "0.98", "sentence_silence": "0.28"}
-MOTOR = f"piper:{gv.VOZ}:" + ":".join(f"{k}={v}" for k, v in AJUSTES.items()) + ":tiktok"
+RITMO = "+6%"   # Azure
+AJUSTES = {**gv.AJUSTES, "length_scale": "0.98", "sentence_silence": "0.28"}   # Piper
+MOTOR = gv.firma_motor(RITMO, AJUSTES) + ":tiktok"
 
 
 def main() -> None:
@@ -30,7 +31,6 @@ def main() -> None:
     salida.mkdir(parents=True, exist_ok=True)
     ruta_manifiesto = salida / "manifest.json"
     manifiesto = json.loads(ruta_manifiesto.read_text(encoding="utf-8")) if ruta_manifiesto.exists() else {}
-    gv.AJUSTES = AJUSTES   # sintetizar() lee los ajustes del módulo
     nuevas = 0
     for f in frases:
         huella = hashlib.sha256(f"{MOTOR}\n{f['texto']}".encode("utf-8")).hexdigest()[:16]
@@ -38,7 +38,7 @@ def main() -> None:
         previo = manifiesto.get(f["id"])
         if previo and previo.get("huella") == huella and mp3.exists():
             continue
-        seg = gv.sintetizar(f["texto"], mp3)
+        seg = gv.sintetizar(f["texto"], mp3, RITMO, AJUSTES)
         manifiesto[f["id"]] = {"huella": huella, "seg": seg}
         nuevas += 1
     ruta_manifiesto.write_text(json.dumps(manifiesto, ensure_ascii=False, indent=1), encoding="utf-8")

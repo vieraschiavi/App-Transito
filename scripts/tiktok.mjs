@@ -4,8 +4,8 @@
 // Los guiones viven en marketing/tiktok/guiones.mjs. Como en el video de la landing, cada escena dura lo que
 // dura su narración y los subtítulos se reparten dentro de ese tiempo.
 //
-// Requisitos (herramientas de generación, no de la app): playwright, ffmpeg, y para la voz piper-tts con
-// PIPER_VOICES_DIR (ver generar_voz.py). PYTHON elige el intérprete.
+// Requisitos (herramientas de generación, no de la app): playwright, ffmpeg y, para la voz, la clave de
+// Azure en AZURE_SPEECH_KEY o Piper con MVT_VOZ_MOTOR=piper (ver generar_voz.py). PYTHON elige el intérprete.
 //
 // Uso: node scripts/tiktok.mjs [id …]      sin ids, arma todos
 //      salida en marketing/tiktok/videos/ (MVT_TIKTOK_SALIDA cambia la carpeta)

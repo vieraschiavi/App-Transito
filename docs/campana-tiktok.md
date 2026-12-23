@@ -313,6 +313,6 @@ nuevo por mes. Sin metas inventadas: la vara la pone la propia cuenta.
 
 ## 10. Cómo se regeneran los videos listos
 
-Los tres videos con la app salen de `marketing/tiktok/guiones.mjs` con `npm run tiktok` (Piper y ffmpeg, igual que
+Los tres videos con la app salen de `marketing/tiktok/guiones.mjs` con `npm run tiktok` (la voz de Azure y ffmpeg, igual que
 el video de la landing). Si cambia un texto, una norma o la app, se vuelven a armar. `tests/tiktok.test.js` controla
 que cada video se apoye solo en respuestas de la base de Vera y que la voz y el subtítulo digan lo mismo.

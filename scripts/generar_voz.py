@@ -3,22 +3,28 @@
 
 Por qué así: la voz del navegador depende del teléfono de cada persona (suena robótica y arranca con
 demora). Acá se sintetiza cada frase fija UNA vez y se distribuye como MP3: al tocar, suena al
-instante. Motor: Piper (offline, MIT) con la voz `es_AR-daniela-high`, la misma rioplatense que usa
-el material de MV Kobra AI.
+instante y sin señal.
 
-Solo regraba lo que cambió: compara la huella del texto y los ajustes de la voz con los del manifiesto.
+Motor: la voz neural uruguaya de Azure, «es-UY-ValentinaNeural». Se cambió porque la anterior
+(Piper, `es_AR-daniela-high`) se notaba mucho que era IA. Piper sigue disponible sin red ni clave con
+MVT_VOZ_MOTOR=piper. Cambiar de motor regraba todas las frases sintéticas en la próxima corrida.
+
+Solo regraba lo que cambió: compara la huella del texto y la firma del motor con las del manifiesto.
 Una frase grabada por una persona (`npm run voz:importar`) no se pisa con la voz sintética mientras
-su texto siga igual; si el texto cambia, se avisa que hay que regrabarla y mientras tanto suena Piper.
+su texto siga igual; si el texto cambia, se avisa que hay que regrabarla y mientras tanto suena la
+sintética.
 
 Cómo se busca que suene natural y no "leído":
-  - ritmo un poco más lento que el de lectura (length_scale) y más variación en la duración de los
-    sonidos (noise_w): menos regular, menos de máquina;
-  - pausas reales entre oraciones; las respuestas se escriben en oraciones cortas, como se habla;
+  - las respuestas se escriben en oraciones cortas, como se habla;
+  - la app va apenas más pausada que una charla (la escucha alguien que acaba de chocar);
   - sin silencio al principio (la frase arranca apenas se toca) y volumen parejo entre todas.
 
-Requisitos (herramientas de generación, no dependencias de la app):
-    pip install piper-tts        y ffmpeg en el PATH
-    PIPER_VOICES_DIR=<carpeta con es_AR-daniela-high.onnx y su .json>
+Requisitos (herramientas de generación, no dependencias de la app): ffmpeg en el PATH y
+  - Azure (por defecto): un recurso de Voz de Azure. AZURE_SPEECH_KEY es su clave (en un entorno
+    donde la clave la agrega el proxy de red, cualquier valor sirve) y AZURE_SPEECH_REGION su región
+    (eastus si no se indica). El plan gratis F0 alcanza de sobra: todo el guion son ~20.000 caracteres.
+  - Piper (MVT_VOZ_MOTOR=piper): pip install piper-tts y PIPER_VOICES_DIR=<carpeta con
+    es_AR-daniela-high.onnx y su .json>.
 
 Uso:
     node scripts/exportar_guion_voz.mjs && python3 scripts/generar_voz.py [--todo]
@@ -31,38 +37,106 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 RAIZ = Path(__file__).resolve().parent.parent
 AUDIO = Path(os.environ.get("MVT_AUDIO_DIR", RAIZ / "web" / "app" / "audio"))
 VIDEO_AUDIO = Path(os.environ.get("MVT_VIDEO_AUDIO_DIR", RAIZ / "scripts" / ".video_audio"))   # narración del video: no viaja en la app
+
+MOTOR_VOZ = os.environ.get("MVT_VOZ_MOTOR", "azure")
+AZURE_REGION = os.environ.get("AZURE_SPEECH_REGION", "eastus")
+AZURE_VOZ = os.environ.get("AZURE_VOZ", "es-UY-ValentinaNeural")
+# Ritmo de la app con Azure (SSML prosody rate). Si cambia, se regraban todas las frases sintéticas.
+RITMO = "-4%"
+INTENTOS = 6   # el plan gratis admite 20 pedidos por minuto: ante un 429 se espera y se reintenta
+
 VOZ = "es_AR-daniela-high"
 VOCES = Path(os.environ.get("PIPER_VOICES_DIR", Path(tempfile.gettempdir()) / "piper_voices"))
-# Ajustes de la voz. Si cambian, se regraban todas las frases sintéticas (no las de una persona).
+# Ajustes de Piper. Si cambian, se regraban todas las frases sintéticas (no las de una persona).
 AJUSTES = {"length_scale": "1.08", "noise_scale": "0.667", "noise_w": "0.9", "sentence_silence": "0.42"}
-MOTOR = f"piper:{VOZ}:" + ":".join(f"{k}={v}" for k, v in AJUSTES.items())
+
+
+def firma_motor(ritmo: str = RITMO, ajustes: dict | None = None) -> str:
+    """Lo que identifica cómo se grabó una frase: si cambia, la frase se vuelve a grabar."""
+    if MOTOR_VOZ == "azure":
+        return f"azure:{AZURE_VOZ}:rate={ritmo}"
+    if MOTOR_VOZ == "piper":
+        return f"piper:{VOZ}:" + ":".join(f"{k}={v}" for k, v in (ajustes or AJUSTES).items())
+    raise SystemExit(f"MVT_VOZ_MOTOR={MOTOR_VOZ!r} no existe: usá azure o piper.")
+
+
+MOTOR = firma_motor()
 # Arranque sin silencio (se dejan 15 ms para no cortar la primera consonante), graves de más afuera,
 # volumen parejo y un respiro mínimo al final para que no corte seco.
 FILTRO = ("silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.015,"
           "highpass=f=70,loudnorm=I=-17:TP=-1.5:LRA=11,apad=pad_dur=0.12")
 
 
-def sintetizar(texto: str, destino_mp3: Path) -> float:
+def ssml(texto: str, voz: str = AZURE_VOZ, ritmo: str = RITMO) -> str:
+    idioma = "-".join(voz.split("-")[:2])
+    return (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{idioma}">'
+            f'<voice name="{escape(voz)}"><prosody rate="{escape(ritmo)}">{escape(texto)}</prosody></voice></speak>')
+
+
+def _wav_azure(texto: str, wav: Path, ritmo: str) -> None:
+    clave = os.environ.get("AZURE_SPEECH_KEY")
+    if not clave:
+        raise SystemExit("Falta AZURE_SPEECH_KEY, la clave del recurso de Voz de Azure "
+                         "(o usá la voz sin red: MVT_VOZ_MOTOR=piper).")
+    pedido = urllib.request.Request(
+        f"https://{AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1",
+        data=ssml(texto, AZURE_VOZ, ritmo).encode("utf-8"), method="POST",
+        headers={"Ocp-Apim-Subscription-Key": clave, "Content-Type": "application/ssml+xml",
+                 "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm", "User-Agent": "mv-transito-voz"})
+    for intento in range(1, INTENTOS + 1):
+        try:
+            with urllib.request.urlopen(pedido, timeout=60) as r:
+                wav.write_bytes(r.read())
+            return
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                raise SystemExit(f"Azure rechazó la clave ({e.code}): revisá AZURE_SPEECH_KEY y que la región "
+                                 f"del recurso sea {AZURE_REGION}.") from e
+            if e.code not in (429, 500, 502, 503, 504) or intento == INTENTOS:
+                raise SystemExit(f"Azure no pudo grabar la frase ({e.code}): {e.read()[:200]!r}") from e
+            espera = float(e.headers.get("Retry-After") or 2 ** intento)
+        except urllib.error.URLError as e:
+            if intento == INTENTOS:
+                raise SystemExit(f"No se pudo llegar a Azure: {e.reason}") from e
+            espera = 2 ** intento
+        time.sleep(min(espera, 60))
+
+
+def _wav_piper(texto: str, wav: Path, ajustes: dict) -> None:
     modelo = VOCES / f"{VOZ}.onnx"
     if not modelo.exists():
         raise SystemExit(f"Falta la voz {modelo}. Bajala de huggingface.co/rhasspy/piper-voices "
                          f"(es/es_AR/daniela/high) y apuntá PIPER_VOICES_DIR a su carpeta.")
+    subprocess.run(
+        [sys.executable, "-m", "piper", "-m", str(modelo), "-f", str(wav),
+         "--length-scale", ajustes["length_scale"], "--noise-scale", ajustes["noise_scale"],
+         "--noise-w-scale", ajustes["noise_w"], "--sentence-silence", ajustes["sentence_silence"]],
+        input=texto.encode("utf-8"), check=True, capture_output=True)
+
+
+def sintetizar(texto: str, destino_mp3: Path, ritmo: str = RITMO, ajustes: dict | None = None) -> float:
+    """Graba una frase con el motor elegido y la deja lista para la app (sin silencio al inicio, volumen parejo)."""
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "f.wav"
-        subprocess.run(
-            [sys.executable, "-m", "piper", "-m", str(modelo), "-f", str(wav),
-             "--length-scale", AJUSTES["length_scale"], "--noise-scale", AJUSTES["noise_scale"],
-             "--noise-w-scale", AJUSTES["noise_w"], "--sentence-silence", AJUSTES["sentence_silence"]],
-            input=texto.encode("utf-8"), check=True, capture_output=True)
+        if MOTOR_VOZ == "azure":
+            _wav_azure(texto, wav, ritmo)
+            muestreo = "24000"
+        else:
+            _wav_piper(texto, wav, ajustes or AJUSTES)
+            muestreo = "22050"
         destino_mp3.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", FILTRO,
-             "-ac", "1", "-ar", "22050", "-b:a", "48k", str(destino_mp3)],
+             "-ac", "1", "-ar", muestreo, "-b:a", "48k", str(destino_mp3)],
             check=True)
     return duracion(destino_mp3)
 

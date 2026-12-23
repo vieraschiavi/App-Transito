@@ -61,9 +61,11 @@ tests/                  tests del motor, de la API y de lo que se publica
 | Armar el APK y publicarlo en la landing | `npm run android` |
 | Pasar la app al proyecto de iPhone | `npm run ios` (después, `npx cap open ios` en una Mac) |
 
-El E2E y el video usan Playwright; la voz usa Piper (`pip install piper-tts`, voz `es_AR-daniela-high`,
-`PIPER_VOICES_DIR` apuntando a su carpeta) y ffmpeg. Son herramientas de generación: la app no depende
-de ninguna.
+El E2E y el video usan Playwright; la voz usa ffmpeg y la voz neural uruguaya de Azure
+(`es-UY-ValentinaNeural`: la clave del recurso de Voz en `AZURE_SPEECH_KEY` y su región en
+`AZURE_SPEECH_REGION`, `eastus` si no se indica; el plan gratis F0 alcanza de sobra). Sin red ni clave,
+`MVT_VOZ_MOTOR=piper` usa Piper (`pip install piper-tts`, voz `es_AR-daniela-high`, `PIPER_VOICES_DIR`
+apuntando a su carpeta). Son herramientas de generación: la app no depende de ninguna.
 
 **Si cambiás algo en `web/app/`, corré `npm run android`**: un test compara la huella de la app con
 la del APK publicado y falla si la landing quedó ofreciendo una versión vieja. `npm run android` y
@@ -75,9 +77,10 @@ la del APK publicado y falla si la landing quedó ofreciendo una versión vieja.
 Lo que Vera dice con audio sale de los campos `voz` del guion (`web/app/core/`): **no hay audio que diga otra
 cosa que lo escrito**. `npm run voz` regraba solo las frases cuyo texto cambió.
 
-- **Voz sintética** (la de hoy): Piper con `es_AR-daniela-high`, un poco más lenta que la de fábrica, con
-  pausas entre oraciones, sin silencio al principio y con el volumen parejo. Los textos están escritos en
-  oraciones cortas, como se habla.
+- **Voz sintética** (la de hoy): la voz neural uruguaya de Azure, Valentina, apenas más pausada que una charla
+  (la escucha alguien que acaba de chocar), sin silencio al principio y con el volumen parejo. Reemplazó a
+  Piper (`es_AR-daniela-high`) porque se notaba que era IA; cambiar de motor regraba todas las frases
+  sintéticas. Los textos están escritos en oraciones cortas, como se habla.
 - **Sin espera**: las frases que vienen después (el paso siguiente de la guía, las respuestas sugeridas) se
   bajan y se decodifican antes de que la persona toque. Si el navegador no deja, suena el archivo; si no hay
   archivo, la voz del sistema.

@@ -1,11 +1,12 @@
 // Graba el video de la landing: recorre la demo 360° en un teléfono (Chromium) mientras Vera narra.
 //
 // El guion vive en web/app/core/demo_guion.js: qué se dice y qué se ve en cada escena. La narración
-// se sintetiza con la misma voz rioplatense de la app (scripts/generar_voz.py) y cada escena dura lo
+// se sintetiza con la misma voz uruguaya de la app (scripts/generar_voz.py) y cada escena dura lo
 // que dura su audio: no hay tiempos puestos a ojo que se desfasen cuando cambia un texto.
 //
 // Requisitos (herramientas de generación, no dependencias de la app): playwright, ffmpeg y, para la
-// voz, piper-tts con PIPER_VOICES_DIR (ver generar_voz.py). PYTHON elige el intérprete.
+// voz, la clave de Azure en AZURE_SPEECH_KEY o Piper con MVT_VOZ_MOTOR=piper (ver generar_voz.py).
+// PYTHON elige el intérprete.
 //
 // Uso: node scripts/video.mjs            graba la voz que haya cambiado y el video
 //      node scripts/video.mjs --sin-voz  usa la narración ya grabada en scripts/.video_audio/

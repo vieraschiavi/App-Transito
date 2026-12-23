@@ -25,7 +25,7 @@ arma un legajo con evidencia sellada y plazos, y deriva al abogado y al escriban
 | E2E (landing, demo completa, cliente real, profesional) | `npm run e2e` |
 | **Verificar como CI antes de pushear** | `npm run verificar` |
 | App en el navegador | `npm run servir` → `/app/` |
-| Voz / video | `npm run voz` · `npm run video` (Piper + ffmpeg + Playwright) |
+| Voz / video | `npm run voz` · `npm run video` (voz de Azure, o Piper sin red, + ffmpeg + Playwright) |
 | APK | `npm run android` (Java 21, SDK de Android, Node 24) |
 | Proyecto de iPhone al día | `npm run ios` (Node 24; compilar, en una Mac) |
 | Lista de lo que anda sin señal | `npm run precache` (la corren `voz` y `android`) |
